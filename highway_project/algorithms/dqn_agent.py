@@ -9,8 +9,8 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 
-DEFAULT_MODEL = Path(__file__).resolve().parent.parent / "models" / "dqn_model.pth"
-DEFAULT_STATE_DIM = 68
+DEFAULT_MODEL = Path(__file__).resolve().parent.parent / "models" / "dqn_model.pth"  # Đường dẫn mặc định lưu trọng số DQN
+DEFAULT_STATE_DIM = 68  # 18 đặc trưng cảm biến radar + 50 đặc trưng ma trận động học (10 xe x 5)
 
 
 class QNetwork(nn.Module):
@@ -24,18 +24,20 @@ class QNetwork(nn.Module):
     ):
         super().__init__()
         if hidden_dims is None:
-            hidden_dims = [128, 128]
+            hidden_dims = [128, 128]  # 2 tầng ẩn 128 nơ-ron
 
         layers: list[nn.Module] = []
         prev_dim = input_dim
         for h_dim in hidden_dims:
             linear = nn.Linear(prev_dim, h_dim)
+            # Khởi tạo Kaiming Normal phù hợp với hàm kích hoạt ReLU để tránh triệt tiêu/bùng nổ gradient
             nn.init.kaiming_normal_(linear.weight, nonlinearity="relu")
             nn.init.constant_(linear.bias, 0.0)
             layers.append(linear)
             layers.append(nn.ReLU())
             prev_dim = h_dim
 
+        # Tầng đầu ra tuyến tính (không ReLU) xuất 5 giá trị Q tương ứng 5 hành động rời rạc
         out_linear = nn.Linear(prev_dim, output_dim)
         nn.init.xavier_normal_(out_linear.weight)
         nn.init.constant_(out_linear.bias, 0.0)
@@ -62,13 +64,14 @@ class ReplayBuffer:
         self.reward_clip = reward_clip
         self.rng = np.random.default_rng(seed)
 
+        # Cấp phát sẵn mảng NumPy liền vùng (circular buffer) để ghi/lấy mẫu O(1)
         self.states = np.zeros((self.capacity, state_dim), dtype=np.float32)
         self.actions = np.zeros((self.capacity, 1), dtype=np.int64)
         self.rewards = np.zeros((self.capacity, 1), dtype=np.float32)
         self.next_states = np.zeros((self.capacity, state_dim), dtype=np.float32)
         self.terminateds = np.zeros((self.capacity, 1), dtype=np.float32)
-        self.size = 0
-        self.ptr = 0
+        self.size = 0  # Số lượng mẫu hợp lệ hiện có
+        self.ptr = 0   # Con trỏ vòng tròn ghi đè mẫu cũ nhất khi buffer đầy
 
     def push(
         self,
@@ -104,6 +107,7 @@ class ReplayBuffer:
     def sample(
         self, batch_size: int
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        # Lấy mẫu ngẫu nhiên để phá vỡ tương quan chuỗi thời gian giữa các bước liên tiếp
         replace = self.size < batch_size
         indices = self.rng.choice(self.size, size=batch_size, replace=replace)
         return (
@@ -206,13 +210,14 @@ class DQNAgent:
             raw_rc = list(sensors.get("rear_closing", [0.0] * lanes_count))
 
             if lanes_count == 3 and len(raw_fg) == 3:
+                # Kịch bản 3 làn chuẩn: chuẩn hóa trực tiếp 3 làn (khoảng cách / 180m, tốc độ tiếp cận / 30 m/s)
                 fg = np.array(raw_fg[:3], dtype=np.float32) / 180.0
                 rg = np.array(raw_rg[:3], dtype=np.float32) / 180.0
                 fc = np.array(raw_fc[:3], dtype=np.float32) / 30.0
                 rc = np.array(raw_rc[:3], dtype=np.float32) / 30.0
                 lane_norm = lane / 2.0
             else:
-                # Chiếu ego-centric 3 kênh: [Làn trái, Làn hiện tại, Làn phải]
+                # Chiếu ego-centric 3 kênh: [Làn trái, Làn hiện tại, Làn phải] để chạy được trên mọi số làn (2..6)
                 # Làn biên không tồn tại được đánh dấu 0.0 (bị chặn) thay vì 180.0 (trống)
                 if lane > 0 and lane - 1 < len(raw_fg):
                     c0_fg, c0_rg = raw_fg[lane - 1], raw_rg[lane - 1]
@@ -238,6 +243,7 @@ class DQNAgent:
                 rc = np.array([c0_rc, c1_rc, c2_rc], dtype=np.float32) / 30.0
                 lane_norm = lane / max(1.0, float(lanes_count - 1))
 
+            # Thời gian dự kiến va chạm (TTC): báo động nguy hiểm nếu xe trước < 40m hoặc TTC < 2.5 giây
             front_dist = raw_fg[lane] if 0 <= lane < len(raw_fg) else 180.0
             front_closing = raw_fc[lane] if 0 <= lane < len(raw_fc) else 0.0
             ttc = front_dist / max(front_closing, 0.01)
@@ -246,6 +252,7 @@ class DQNAgent:
             left_clear = 1.0 if sensors.get("left_clear", False) else 0.0
             right_clear = 1.0 if sensors.get("right_clear", False) else 0.0
 
+            # Ghép 18 đặc trưng cảm biến + 50 đặc trưng kinematics thành vector 68 chiều
             sensors_vec = np.array(
                 [
                     lane_norm,
@@ -280,6 +287,7 @@ class DQNAgent:
 
     def _apply_safety_shield(self, masked_q: dict[int, float], sensors: dict) -> dict[int, float]:
         """Chuẩn hóa điểm Q trước khi áp dụng lớp an toàn để tránh Q-value phình to phá vỡ luật."""
+        # Chuẩn hóa Z-score đưa các giá trị Q về cùng thang đo (mean=0, std>=1)
         vals = np.array(list(masked_q.values()), dtype=np.float64)
         mean_v = float(vals.mean())
         std_v = float(vals.std())
@@ -296,12 +304,14 @@ class DQNAgent:
         raw_rg = list(sensors.get("rear_gap", [180.0] * lanes_count))
         raw_fc = list(sensors.get("front_closing", [0.0] * lanes_count))
 
+        # Nếu đang đổi làn thì kiểm tra nguy hiểm trên làn đích, ngược lại kiểm tra làn hiện tại
         check_lane = target_lane if is_changing else lane
         fg = raw_fg[check_lane] if 0 <= check_lane < len(raw_fg) else 180.0
         closing = raw_fc[check_lane] if 0 <= check_lane < len(raw_fc) else 0.0
         is_danger = fg < 42.0 or (closing > 0.1 and fg / closing < 2.5)
 
         if is_changing:
+            # Đang chuyển làn: ưu tiên giữ làn (1) để hoàn tất quỹ đạo, cấm phanh gấp (4)
             if 1 in adj_q:
                 adj_q[1] += 15.0
             if 4 in adj_q:
@@ -310,11 +320,13 @@ class DQNAgent:
                 adj_q[3] += 10.0
         else:
             if is_danger:
+                # Phía trước có nguy cơ va chạm: phạt nặng đi thẳng (1) và tăng tốc (3)
                 if 1 in adj_q:
                     adj_q[1] -= 30.0
                 if 3 in adj_q:
                     adj_q[3] -= 40.0
 
+                # Thưởng điểm cho hành động rẽ sang làn bên cạnh nếu làn đó thông thoáng
                 if lane > 0 and 0 in adj_q:
                     left_fg = raw_fg[lane - 1] if lane - 1 < len(raw_fg) else 180.0
                     left_rg = raw_rg[lane - 1] if lane - 1 < len(raw_rg) else 180.0
@@ -372,11 +384,13 @@ class DQNAgent:
         self.last_q_mean = float(np.mean(q_values))
         masked_q = {a: float(q_values[a]) for a in actions}
 
+        # Áp dụng lớp an toàn (Action Masking + Safety Shield) khi được bật
         if self.use_safety_shield:
             sensors = info.get("sensors") if info else None
             if sensors:
                 masked_q = self._apply_safety_shield(masked_q, sensors)
 
+        # Thứ tự ưu tiên khi hai hành động có điểm Q bằng nhau: IDLE -> FASTER -> SLOWER -> LEFT -> RIGHT
         preference = [a for a in (1, 3, 4, 0, 2) if a in actions]
         best_action = max(preference, key=lambda a: (masked_q[a], -preference.index(a)))
         return int(best_action)
@@ -418,19 +432,21 @@ class DQNAgent:
         terminateds_t = torch.from_numpy(terminateds).to(self.device)
 
         self.q_net.train()
+        # Lấy giá trị Q(s, a; theta) tương ứng với hành động đã thực hiện trong quá khứ
         current_q = self.q_net(states_t).gather(1, actions_t)
 
-        # Công thức DQN 2013:
+        # Công thức Bellman của DQN 2013 (dùng chung q_net, không truyền gradient qua nhánh target):
         # y_j = r_j (nếu terminal), ngược lại r_j + gamma * max_{a'} Q(phi_{j+1}, a'; theta)
         with torch.no_grad():
             next_q_max = self.q_net(next_states_t).max(dim=1, keepdim=True).values
             target_q = rewards_t + (1.0 - terminateds_t) * self.gamma * next_q_max
 
+        # Tính sai số bình phương trung bình (MSE) và cập nhật trọng số bằng Adam
         loss = self.criterion(current_q, target_q)
 
         self.optimizer.zero_grad()
         loss.backward()
-        nn.utils.clip_grad_norm_(self.q_net.parameters(), max_norm=10.0)
+        nn.utils.clip_grad_norm_(self.q_net.parameters(), max_norm=10.0)  # Cắt tỉa gradient tránh bùng nổ trọng số
         self.optimizer.step()
 
         self.training_steps += 1
@@ -458,6 +474,7 @@ class DQNAgent:
             next_info=next_info,
         )
         self.env_steps += 1
+        # Chỉ học khi buffer đã đủ min_buffer_size và đúng chu kỳ learn_freq
         if len(self.buffer) >= self.min_buffer_size and self.env_steps % self.learn_freq == 0:
             return self.learn()
         return None
