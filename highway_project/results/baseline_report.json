@@ -1,10 +1,10 @@
 {
   "agent": "Rule-based Baseline",
-  "episodes": 3,
+  "episodes": 10,
   "collision_rate_percent": 0.0,
   "success_rate_percent": 100.0,
-  "avg_speed_kmh": 79.82,
-  "mean_reward": 19.96,
-  "std_reward": 0.04,
-  "avg_steps": 452.0
+  "avg_speed_kmh": 80.82,
+  "mean_reward": 60.07,
+  "std_reward": 0.06,
+  "avg_steps": 446.5
 }
