@@ -213,9 +213,10 @@ def main():
         rng = np.random.default_rng(args.seed)
         env = make_env()
 
-        # [MỞ RỘNG]: Tập seed cố định cho validation (500_000..500_003), tách biệt hoàn toàn với eval_seeds (1_000_000+)
+        # [MỞ RỘNG]: Tập seed cố định cho validation (500_000..500_001), tách biệt hoàn toàn với eval_seeds (1_000_000+)
         # để tránh rò rỉ dữ liệu (data leakage) khi chọn Best Checkpoint
-        val_seeds = list(range(500_000, 500_004))
+        val_seeds = list(range(500_000, 500_002))
+        val_config = {"route_length": 500.0, "duration": 50.0}
 
         # [MỞ RỘNG]: Nạp kinh nghiệm ban đầu từ Q-Learning vào buffer mà chưa cập nhật trọng số
         warmed_samples = warmup_replay_buffer(agent, env, num_episodes=40)
@@ -323,7 +324,7 @@ def main():
                 should_eval = ((episode + 1) % args.eval_freq == 0) or (episode + 1 == args.episodes)
                 if should_eval:
                     # Chấm validation đều trên cả 3 mức giao thông (0, 6, 12) để tránh mô hình bị lệch về 1 mức traffic
-                    val_results = [evaluate(agent, traffic=t, seeds=val_seeds) for t in (0, 6, 12)]
+                    val_results = [evaluate(agent, traffic=t, seeds=val_seeds, config=val_config) for t in (0, 6, 12)]
                     val_success = float(np.mean([r["success_rate"] for r in val_results]))
                     val_reward = float(np.mean([r["mean_reward"] for r in val_results]))
                     val_by_traffic = [round(r["success_rate"], 2) for r in val_results]

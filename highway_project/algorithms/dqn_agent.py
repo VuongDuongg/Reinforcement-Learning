@@ -309,6 +309,28 @@ class DQNAgent:
         fg = raw_fg[check_lane] if 0 <= check_lane < len(raw_fg) else 180.0
         closing = raw_fc[check_lane] if 0 <= check_lane < len(raw_fc) else 0.0
         is_danger = fg < 42.0 or (closing > 0.1 and fg / closing < 2.5)
+        is_emergency = fg < 28.0 or (closing > 1.0 and fg / closing < 1.8)
+
+        def _adjust_side_lane(action_id: int, side_lane: int) -> None:
+            if action_id not in adj_q or not (0 <= side_lane < lanes_count):
+                return
+            side_fg = raw_fg[side_lane] if side_lane < len(raw_fg) else 180.0
+            side_rg = raw_rg[side_lane] if side_lane < len(raw_rg) else 180.0
+            side_fc = raw_fc[side_lane] if side_lane < len(raw_fc) else 0.0
+
+            if is_emergency:
+                # Khẩn cấp sắp đâm ở làn hiện tại: cho phép lách nếu làn bên cạnh trống hơn rõ rệt và an toàn
+                if side_fg > max(15.0, fg + 8.0) and side_rg >= 12.0 and side_fc <= 2.5:
+                    adj_q[action_id] += 28.0
+                    return
+                if side_fg < 25.0 or side_rg < 10.0:
+                    adj_q[action_id] -= 60.0
+                return
+
+            if not is_changing and is_danger and side_fg > 28.0 and side_rg > 15.0:
+                adj_q[action_id] += 25.0
+            if side_fg < 32.0 or side_rg < 12.0:
+                adj_q[action_id] -= 60.0
 
         if is_changing:
             # Đang chuyển làn: ưu tiên giữ làn (1) để hoàn tất quỹ đạo, cấm phanh gấp (4)
@@ -316,7 +338,7 @@ class DQNAgent:
                 adj_q[1] += 15.0
             if 4 in adj_q:
                 adj_q[4] -= 30.0
-            if speed < 20.0 and 3 in adj_q:
+            if speed < 20.0 and not is_emergency and 3 in adj_q:
                 adj_q[3] += 10.0
         else:
             if is_danger:
@@ -324,41 +346,23 @@ class DQNAgent:
                 if 1 in adj_q:
                     adj_q[1] -= 30.0
                 if 3 in adj_q:
-                    adj_q[3] -= 40.0
+                    adj_q[3] -= 45.0
+            if is_emergency and 4 in adj_q:
+                # Sắp đâm ở làn hiện tại: hỗ trợ phanh khẩn cấp (4) thay vì bị Anti-stall cản
+                adj_q[4] += 25.0
 
-                # Thưởng điểm cho hành động rẽ sang làn bên cạnh nếu làn đó thông thoáng
-                if lane > 0 and 0 in adj_q:
-                    left_fg = raw_fg[lane - 1] if lane - 1 < len(raw_fg) else 180.0
-                    left_rg = raw_rg[lane - 1] if lane - 1 < len(raw_rg) else 180.0
-                    if left_fg > 25.0 and left_rg > 15.0:
-                        adj_q[0] += 25.0
+        _adjust_side_lane(0, lane - 1)
+        _adjust_side_lane(2, lane + 1)
 
-                if lane < lanes_count - 1 and 2 in adj_q:
-                    right_fg = raw_fg[lane + 1] if lane + 1 < len(raw_fg) else 180.0
-                    right_rg = raw_rg[lane + 1] if lane + 1 < len(raw_rg) else 180.0
-                    if right_fg > 25.0 and right_rg > 15.0:
-                        adj_q[2] += 25.0
-
-        # Cấm chuyển sang làn đang có vật cản hoặc xe phía sau áp sát
-        if lane > 0 and 0 in adj_q:
-            left_fg = raw_fg[lane - 1] if lane - 1 < len(raw_fg) else 180.0
-            left_rg = raw_rg[lane - 1] if lane - 1 < len(raw_rg) else 180.0
-            if left_fg < 35.0 or left_rg < 12.0:
-                adj_q[0] -= 60.0
-
-        if lane < lanes_count - 1 and 2 in adj_q:
-            right_fg = raw_fg[lane + 1] if lane + 1 < len(raw_fg) else 180.0
-            right_rg = raw_rg[lane + 1] if lane + 1 < len(raw_rg) else 180.0
-            if right_fg < 35.0 or right_rg < 12.0:
-                adj_q[2] -= 60.0
-
-        # Chống chết máy (Anti-stall) trên cao tốc
-        if speed < 16.0:
+        # Chống chết máy (Anti-stall): CHỈ kích hoạt khi phía trước thông thoáng,
+        # tuyệt đối không ép đạp ga khi sắp đâm vào xe/vật cản phía trước
+        can_boost = (not is_danger and fg >= 35.0) or (speed < 6.0 and fg >= 12.0)
+        if can_boost and speed < 16.0:
             if 4 in adj_q:
                 adj_q[4] -= 60.0
             if 3 in adj_q:
                 adj_q[3] += 30.0
-        if speed < 12.0:
+        if can_boost and speed < 12.0:
             if 4 in adj_q:
                 adj_q[4] -= 120.0
             if 3 in adj_q:
