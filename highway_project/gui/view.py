@@ -97,14 +97,14 @@ class HighwayView:
         # 1. TIÊU ĐỀ CHÍNH & HUY HIỆU TRẠNG THÁI (HEADER)
         # ---------------------------------------------------------
         is_baseline = "BASELINE" in str(agent_label).upper() or "RULE" in str(agent_label).upper()
-        is_ddqn = "DUELING" in str(agent_label).upper()
-        is_dqn = ("DQN" in str(agent_label).upper()) and not is_ddqn
+        is_sarsa = "SARSA" in str(agent_label).upper()
+        is_dqn = ("DQN" in str(agent_label).upper()) and not is_sarsa
         if is_baseline:
             header_algo = "RULE-BASED BASELINE"
-        elif is_ddqn:
-            header_algo = "DOUBLE DUELING DQN"
+        elif is_sarsa:
+            header_algo = "SEMI-GRADIENT SARSA (PYTORCH)"
         elif is_dqn:
-            header_algo = "DOUBLE DQN"
+            header_algo = "DQN 2013 (PYTORCH)"
         else:
             header_algo = "Q-LEARNING"
         self.text(f"RL / GYMNASIUM HIGHWAY-ENV  ·  {header_algo}", 38, 16, 12, MINT)
@@ -112,8 +112,8 @@ class HighwayView:
 
         if is_baseline:
             algo_title = "Rule-based Baseline (Tập luật Heuristic)"
-        elif is_ddqn:
-            algo_title = "Double Dueling DQN (Ngô Tuấn Anh)"
+        elif is_sarsa:
+            algo_title = "Semi-gradient SARSA (PyTorch · Ngô Tuấn Anh)"
         elif is_dqn:
             algo_title = "Deep Q-Network 2013 (PyTorch)"
         else:
@@ -302,7 +302,7 @@ class HighwayView:
         # 5. THANH ĐIỀU KHIỂN CHÍNH GỌN GÀNG (MAIN VIEW - CHỈ 4 NÚT)
         # ---------------------------------------------------------
         pause_label = "Space · Tiếp tục" if paused else "Space · Tạm dừng"
-        ai_short = "DDQN" if is_ddqn else ("DQN" if is_dqn else "Q-Learn")
+        ai_short = "Baseline" if is_baseline else ("SARSA" if is_sarsa else ("DQN" if is_dqn else "Q-Learn"))
         mode_btn_label = f"Tab · AI: {ai_short}" if mode == "agent" else "Tab · Lái: Phím"
 
         main_buttons = [
@@ -480,8 +480,8 @@ class HighwayView:
             sec5_y = modal_rect.y + 424
             self.text("6. CHẾ ĐỘ ĐIỀU KHIỂN & THUẬT TOÁN:", modal_rect.x + 28, sec5_y, 13, MINT)
             mode_opts = [
-                ("menu_mode_agent", "DQN (PyTorch)", modal_rect.x + 28, sec5_y + 22, 218, mode == "agent" and not is_ddqn and not is_baseline),
-                ("menu_mode_ddqn", "Double Dueling DQN", modal_rect.x + 254, sec5_y + 22, 218, mode == "agent" and is_ddqn),
+                ("menu_mode_agent", "DQN (PyTorch)", modal_rect.x + 28, sec5_y + 22, 218, mode == "agent" and not is_sarsa and not is_baseline),
+                ("menu_mode_sarsa", "Semi-gradient SARSA", modal_rect.x + 254, sec5_y + 22, 218, mode == "agent" and is_sarsa),
                 ("menu_mode_baseline", "Baseline (Rule-based)", modal_rect.x + 480, sec5_y + 22, 218, mode == "agent" and is_baseline),
                 ("menu_mode_keyboard", "Bàn phím (Tự lái)", modal_rect.x + 706, sec5_y + 22, 218, mode == "keyboard"),
             ]
