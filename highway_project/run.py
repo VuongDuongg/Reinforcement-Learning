@@ -57,8 +57,8 @@ def main():
     parser.add_argument("--headless", action="store_true", help="Chạy kiểm tra không mở cửa sổ")
     parser.add_argument("--steps", type=int, default=100, help="Số bước tối đa cho chế độ headless")
     parser.add_argument("--screenshot", help="Lưu ảnh PNG giao diện")
-    parser.add_argument("--algo", choices=["auto", "dqn", "ddqn", "q_learning", "baseline"], default="auto", help="Thuật toán sử dụng (dqn, ddqn = Double Dueling DQN, q_learning, baseline)")
-    parser.add_argument("--model", help="Đường dẫn mô hình (bảng Q hoặc checkpoint DQN/DDQN .pth)")
+    parser.add_argument("--algo", choices=["auto", "dqn", "sarsa", "q_learning", "baseline"], default="auto", help="Thuật toán sử dụng (dqn, sarsa = Semi-gradient SARSA PyTorch, q_learning, baseline)")
+    parser.add_argument("--model", help="Đường dẫn mô hình (bảng Q .npz hoặc checkpoint PyTorch .pth của DQN/SARSA)")
     parser.add_argument("--auto-reset", action="store_true", help="Agent tự chuyển episode sau 2 giây")
     args = parser.parse_args()
     if args.steps <= 0:
@@ -84,7 +84,7 @@ def main():
     from .gui.motion import MotionBuffer
     from .algorithms.q_agent import DEFAULT_MODEL as DEFAULT_Q_MODEL, QLearningAgent
     from .algorithms.dqn_agent import DEFAULT_MODEL as DEFAULT_DQN_MODEL, DQNAgent
-    from .algorithms.ddqn_agent import DEFAULT_MODEL as DEFAULT_DDQN_MODEL, DoubleDuelingDQNAgent
+    from .algorithms.sarsa_agent import DEFAULT_MODEL as DEFAULT_SARSA_MODEL, SarsaAgent
     from .algorithms.baseline_agent import RuleBasedAgent
     from .gui.view import HighwayView
 
@@ -119,16 +119,16 @@ def main():
     if algo == "auto":
         if model_path:
             stem_lower = model_path.stem.lower()
-            if "ddqn" in stem_lower or "dueling" in stem_lower:
-                algo = "ddqn"
+            if "sarsa" in stem_lower:
+                algo = "sarsa"
             else:
                 algo = "dqn" if model_path.suffix in (".pth", ".pt") else "q_learning"
         elif DEFAULT_DQN_MODEL.exists():
             algo = "dqn"
             model_path = DEFAULT_DQN_MODEL
-        elif DEFAULT_DDQN_MODEL.exists():
-            algo = "ddqn"
-            model_path = DEFAULT_DDQN_MODEL
+        elif DEFAULT_SARSA_MODEL.exists():
+            algo = "sarsa"
+            model_path = DEFAULT_SARSA_MODEL
         elif DEFAULT_Q_MODEL.exists():
             algo = "q_learning"
             model_path = DEFAULT_Q_MODEL
@@ -145,16 +145,16 @@ def main():
         if target_algo == "baseline":
             loaded = RuleBasedAgent()
             loaded.label = "Rule-based Baseline (Tập luật Heuristic)"
-        elif target_algo == "ddqn":
-            target_path = custom_path or DEFAULT_DDQN_MODEL
+        elif target_algo == "sarsa":
+            target_path = custom_path or DEFAULT_SARSA_MODEL
             try:
-                loaded = DoubleDuelingDQNAgent.load(target_path)
+                loaded = SarsaAgent.load(target_path)
                 loaded.epsilon = 0.0
             except FileNotFoundError:
                 if strict:
-                    parser.error(f"Chưa có mô hình Double Dueling DQN tại {target_path}. Chạy python -m highway_project.train_ddqn trước.")
-                loaded = DoubleDuelingDQNAgent(epsilon=0.0)
-                loaded.label = "Double Dueling DQN (Ngô Tuấn Anh · chưa huấn luyện)"
+                    parser.error(f"Chưa có mô hình SARSA tại {target_path}. Chạy python -m highway_project.train_sarsa trước.")
+                loaded = SarsaAgent(epsilon=0.0)
+                loaded.label = "Semi-gradient SARSA (Ngô Tuấn Anh · chưa huấn luyện)"
         elif target_algo == "dqn":
             target_path = custom_path or DEFAULT_DQN_MODEL
             try:
@@ -376,13 +376,13 @@ def main():
                             agent.reset(seed=seed)
                             pending_action = 1
                             view.show_toast("Chế độ: AI tự lái (DQN)")
-                        elif clicked == "menu_mode_ddqn":
-                            algo = "ddqn"
-                            agent = build_agent("ddqn")
+                        elif clicked == "menu_mode_sarsa":
+                            algo = "sarsa"
+                            agent = build_agent("sarsa")
                             mode = "agent"
                             agent.reset(seed=seed)
                             pending_action = 1
-                            view.show_toast("Chế độ: AI tự lái (Double Dueling DQN)")
+                            view.show_toast("Chế độ: AI tự lái (Semi-gradient SARSA)")
                         elif clicked == "menu_mode_baseline":
                             algo = "baseline"
                             agent = build_agent("baseline")
@@ -480,8 +480,8 @@ def main():
                     if view:
                         if algo == "baseline":
                             ai_name = "Rule-based Baseline"
-                        elif algo == "ddqn":
-                            ai_name = "Double Dueling DQN"
+                        elif algo == "sarsa":
+                            ai_name = "SARSA"
                         elif algo == "dqn":
                             ai_name = "DQN"
                         else:
