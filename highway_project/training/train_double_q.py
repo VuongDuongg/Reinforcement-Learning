@@ -114,13 +114,14 @@ def validation_score(agent: DoubleQLearningAgent) -> tuple[float, float, float]:
 
     Dùng để giữ lại bộ trọng số tốt nhất trong quá trình train: thành công +100,
     va chạm −150, cộng thêm chút điểm tốc độ để không học kiểu "bò chậm cho an toàn".
+    Quãng đường và thời gian giữ ĐÚNG mặc định của môi trường (1000 m / 90 s) như lúc đánh giá.
+    Bản trước dùng 600 m / 60 s, dễ hơn nên chọn nhầm checkpoint chạy chậm.
     """
     cases = [(3, 0), (2, 6), (3, 12), (4, 12), (3, 20), (5, 20)]
     succ, crash, spd = [], [], []
     for i, (lanes, traffic) in enumerate(cases):
         r = evaluate(agent, traffic=traffic, seeds=[700_000 + i],
-                     config={"lanes_count": lanes, "obstacle_count": 2, "random_obstacles": True,
-                             "route_length": 600.0, "duration": 60.0})
+                     config={"lanes_count": lanes, "obstacle_count": 2, "random_obstacles": True})
         succ.append(r["success_rate"]); crash.append(r["collision_rate"]); spd.append(r["mean_speed_kmh"])
     s, c, v = float(np.mean(succ)), float(np.mean(crash)), float(np.mean(spd))
     return s * 100.0 - c * 150.0 + v * 0.3, s, c

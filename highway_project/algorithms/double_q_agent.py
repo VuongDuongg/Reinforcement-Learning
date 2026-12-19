@@ -78,6 +78,10 @@ FEATURE_NAMES = [
     "danger_x_left_free",   # 17 phía trước nguy hiểm × làn trái trống  → gợi ý LANE_LEFT
     "danger_x_right_free",  # 18 phía trước nguy hiểm × làn phải trống → gợi ý LANE_RIGHT
     "danger_x_speed",       # 19 phía trước nguy hiểm × đang chạy nhanh → gợi ý SLOWER
+    "free_road",            # 20 1 − mức nguy hiểm phía trước: đường thoáng
+    "free_x_headroom",      # 21 đường thoáng × (1 − v/30): còn dư địa tăng tốc → gợi ý FASTER
+    # (20, 21 được thêm sau lần train thử: thiếu chúng, hàm tuyến tính không phân biệt được
+    #  "đang chậm trên đường trống" và agent cứ giữ ~39 km/h sau khi né vật cản.)
 ]
 N_FEATURES = len(FEATURE_NAMES)
 
@@ -116,7 +120,7 @@ class DoubleQLearningAgent:
     # ================================================================== LẤY THÔNG TIN MÔI TRƯỜNG
     @staticmethod
     def extract_features(info: dict) -> np.ndarray:
-        """Chuyển thông tin môi trường thành vector đặc trưng x(s) ∈ [0, 1]^20.
+        """Chuyển thông tin môi trường thành vector đặc trưng x(s) ∈ [0, 1]^22.
 
         Cách lấy thông tin môi trường:
         env.reset() và env.step(a) đều trả về `info` (dict). Trong đó info["sensors"] được tính
@@ -186,6 +190,8 @@ class DoubleQLearningAgent:
             danger * l_free,
             danger * r_free,
             danger * speed_n,
+            1.0 - danger,
+            (1.0 - danger) * float(np.clip(1.0 - speed / 30.0, 0.0, 1.0)),
         ], dtype=np.float64)
         return x
 
