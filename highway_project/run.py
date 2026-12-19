@@ -57,7 +57,7 @@ def main():
     parser.add_argument("--headless", action="store_true", help="Chạy kiểm tra không mở cửa sổ")
     parser.add_argument("--steps", type=int, default=100, help="Số bước tối đa cho chế độ headless")
     parser.add_argument("--screenshot", help="Lưu ảnh PNG giao diện")
-    parser.add_argument("--algo", choices=["auto", "dqn", "sarsa", "q_learning", "baseline"], default="auto", help="Thuật toán sử dụng (dqn, sarsa = Semi-gradient SARSA PyTorch, q_learning, baseline)")
+    parser.add_argument("--algo", choices=["auto", "dqn", "sarsa", "double_q", "q_learning", "baseline"], default="auto", help="Thuật toán sử dụng (dqn, sarsa = Semi-gradient SARSA PyTorch, double_q = Double Q-learning tuyến tính, q_learning, baseline)")
     parser.add_argument("--model", help="Đường dẫn mô hình (bảng Q .npz hoặc checkpoint PyTorch .pth của DQN/SARSA)")
     parser.add_argument("--auto-reset", action="store_true", help="Agent tự chuyển episode sau 2 giây")
     args = parser.parse_args()
@@ -85,6 +85,7 @@ def main():
     from .algorithms.q_agent import DEFAULT_MODEL as DEFAULT_Q_MODEL, QLearningAgent
     from .algorithms.dqn_agent import DEFAULT_MODEL as DEFAULT_DQN_MODEL, DQNAgent
     from .algorithms.sarsa_agent import DEFAULT_MODEL as DEFAULT_SARSA_MODEL, SarsaAgent
+    from .algorithms.double_q_agent import DEFAULT_MODEL as DEFAULT_DOUBLE_Q_MODEL, DoubleQLearningAgent
     from .algorithms.baseline_agent import RuleBasedAgent
     from .gui.view import HighwayView
 
@@ -121,6 +122,8 @@ def main():
             stem_lower = model_path.stem.lower()
             if "sarsa" in stem_lower:
                 algo = "sarsa"
+            elif "double_q" in stem_lower:
+                algo = "double_q"
             else:
                 algo = "dqn" if model_path.suffix in (".pth", ".pt") else "q_learning"
         elif DEFAULT_DQN_MODEL.exists():
@@ -155,6 +158,16 @@ def main():
                     parser.error(f"Chưa có mô hình SARSA tại {target_path}. Chạy python -m highway_project.train_sarsa trước.")
                 loaded = SarsaAgent(epsilon=0.0)
                 loaded.label = "Semi-gradient SARSA (Ngô Tuấn Anh · chưa huấn luyện)"
+        elif target_algo == "double_q":
+            target_path = custom_path or DEFAULT_DOUBLE_Q_MODEL
+            try:
+                loaded = DoubleQLearningAgent.load(target_path)
+                loaded.epsilon = 0.0
+            except FileNotFoundError:
+                if strict:
+                    parser.error(f"Chưa có mô hình Double Q-learning tại {target_path}. Chạy python -m highway_project.train_double_q trước.")
+                loaded = DoubleQLearningAgent(epsilon=0.0)
+                loaded.label = "Double Q-learning · chưa huấn luyện"
         elif target_algo == "dqn":
             target_path = custom_path or DEFAULT_DQN_MODEL
             try:
@@ -482,6 +495,8 @@ def main():
                             ai_name = "Rule-based Baseline"
                         elif algo == "sarsa":
                             ai_name = "SARSA"
+                        elif algo == "double_q":
+                            ai_name = "Double Q-learning"
                         elif algo == "dqn":
                             ai_name = "DQN"
                         else:
