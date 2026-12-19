@@ -27,7 +27,15 @@ if not exist "highway_project\models\dqn_model.pth" (
     if errorlevel 1 goto failed
 )
 
-:: 3. Kiem tra checkpoint mo hinh Q-learning (neu chua co se tu dong huan luyen)
+:: 3. Kiem tra checkpoint mo hinh Semi-gradient SARSA (neu chua co se tu dong huan luyen)
+if not exist "highway_project\models\sarsa_model.pth" (
+    echo.
+    echo [KHOI TAO] Chua co checkpoint Semi-gradient SARSA. Dang tu dong huan luyen...
+    ".venv-highway\Scripts\python.exe" -m highway_project.train_sarsa
+    if errorlevel 1 goto failed
+)
+
+:: 4. Kiem tra checkpoint mo hinh Q-learning (neu chua co se tu dong huan luyen)
 if not exist "highway_project\models\q_learning.npz" (
     echo.
     echo [KHOI TAO] Chua co bang Q-learning. Dang tu dong khoi tao mo hinh Q-learning...

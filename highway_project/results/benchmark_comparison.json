@@ -1,0 +1,42 @@
+{
+  "baseline": {
+    "agent": "Rule-based Baseline",
+    "episodes": 10,
+    "collision_rate_percent": 0.0,
+    "success_rate_percent": 100.0,
+    "avg_speed_kmh": 80.82,
+    "mean_reward": 60.07,
+    "std_reward": 0.06,
+    "avg_steps": 446.5
+  },
+  "dqn": {
+    "agent": "DQN (Đã huấn luyện)",
+    "episodes": 10,
+    "collision_rate_percent": 0.0,
+    "success_rate_percent": 100.0,
+    "avg_speed_kmh": 82.57,
+    "mean_reward": 59.16,
+    "std_reward": 1.18,
+    "avg_steps": 437.2
+  },
+  "ddqn": {
+    "agent": "Double Dueling DQN (Đã train)",
+    "episodes": 10,
+    "collision_rate_percent": 20.0,
+    "success_rate_percent": 80.0,
+    "avg_speed_kmh": 88.01,
+    "mean_reward": 46.89,
+    "std_reward": 22.34,
+    "avg_steps": 375.7
+  },
+  "q_learning": {
+    "agent": "Q-Learning (Đã train)",
+    "episodes": 10,
+    "collision_rate_percent": 80.0,
+    "success_rate_percent": 20.0,
+    "avg_speed_kmh": 57.22,
+    "mean_reward": 0.06,
+    "std_reward": 27.67,
+    "avg_steps": 217.7
+  }
+}

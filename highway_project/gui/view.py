@@ -34,7 +34,9 @@ class HighwayView:
     def __init__(self, *, headless: bool = False):
         pygame.init()
         self.screen = pygame.Surface((self.WIDTH, self.HEIGHT)) if headless else pygame.display.set_mode((self.WIDTH, self.HEIGHT))
-        pygame.display.set_caption("Học Tăng Cường | Điều Khiển Xe Tự Hành Né Vật Cản Cao Tốc (DQN)")
+        if not headless and hasattr(pygame.key, "stop_text_input"):
+            pygame.key.stop_text_input()
+        pygame.display.set_caption("Học Tăng Cường | Điều Khiển Xe Tự Hành Né Vật Cản Cao Tốc (RL)")
         
         # Nạp các cỡ font chuẩn giao diện
         self.fonts = {size: pygame.font.SysFont("segoeui,arial,dejavusans", size) for size in (11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 24, 26, 28, 32, 36)}
@@ -94,23 +96,42 @@ class HighwayView:
         # ---------------------------------------------------------
         # 1. TIÊU ĐỀ CHÍNH & HUY HIỆU TRẠNG THÁI (HEADER)
         # ---------------------------------------------------------
-        if "PPO" in str(agent_label):
-            header_sub = "RL / GYMNASIUM HIGHWAY-ENV  ·  PPO-CLIP (NGUYỄN HỒNG THÁI)"
+        is_baseline = "BASELINE" in str(agent_label).upper() or "RULE" in str(agent_label).upper()
+        is_ppo = "PPO" in str(agent_label).upper()
+        is_sarsa = "SARSA" in str(agent_label).upper()
+        is_dqn = ("DQN" in str(agent_label).upper()) and not is_sarsa
+        is_double_q = "DOUBLE Q" in str(agent_label).upper()
+        is_mc = "MONTE CARLO" in str(agent_label).upper()
+        if is_ppo:
+            header_algo = "PPO-CLIP (NGUYỄN HỒNG THÁI)"
             pygame.display.set_caption("Học Tăng Cường | Điều Khiển Xe Tự Hành Né Vật Cản Cao Tốc (PPO-Clip · Nguyễn Hồng Thái)")
-        elif "DQN" in str(agent_label):
-            header_sub = "RL / GYMNASIUM HIGHWAY-ENV  ·  DOUBLE DQN"
-            pygame.display.set_caption("Học Tăng Cường | Điều Khiển Xe Tự Hành Né Vật Cản Cao Tốc (DQN)")
+        elif is_baseline:
+            header_algo = "RULE-BASED BASELINE"
+        elif is_sarsa:
+            header_algo = "SEMI-GRADIENT SARSA (PYTORCH)"
+        elif is_double_q:
+            header_algo = "DOUBLE Q-LEARNING (TUYẾN TÍNH)"
+        elif is_mc:
+            header_algo = "ON-POLICY MONTE CARLO"
+        elif is_dqn:
+            header_algo = "DQN 2013 (PYTORCH)"
         else:
-            header_sub = "RL / GYMNASIUM HIGHWAY-ENV  ·  TABULAR Q-LEARNING"
-            pygame.display.set_caption("Học Tăng Cường | Điều Khiển Xe Tự Hành Né Vật Cản Cao Tốc (Q-Learning)")
-
-        self.text(header_sub, 38, 16, 12, MINT)
+            header_algo = "Q-LEARNING"
+        self.text(f"RL / GYMNASIUM HIGHWAY-ENV  ·  {header_algo}", 38, 16, 12, MINT)
         self.text(f"Cao tốc {lanes_count} làn · Né chướng ngại vật tự động", 36, 34, 30)
 
-        if "PPO" in str(agent_label):
+        if is_ppo:
             algo_title = "PPO-Clip (PyTorch · Nguyễn Hồng Thái)"
-        elif "DQN" in str(agent_label):
-            algo_title = "Deep Q-Network (PyTorch)"
+        elif is_baseline:
+            algo_title = "Rule-based Baseline (Tập luật Heuristic)"
+        elif is_sarsa:
+            algo_title = "Semi-gradient SARSA (PyTorch · Ngô Tuấn Anh)"
+        elif is_double_q:
+            algo_title = "Double Q-learning (xấp xỉ tuyến tính)"
+        elif is_mc:
+            algo_title = "On-policy first-visit MC control"
+        elif is_dqn:
+            algo_title = "Deep Q-Network 2013 (PyTorch)"
         else:
             algo_title = "Q-learning (Bảng Q)"
         density = info.get("sensors", {}).get("traffic_density", "normal")
@@ -278,9 +299,17 @@ class HighwayView:
         self.text("QUYẾT ĐỊNH & TRẠNG THÁI AI", 666, panel_y + 8, 12, MUTED)
         if mode == "keyboard":
             mode_display = "BÀN PHÍM (TỰ LÁI)"
-        elif "PPO" in str(agent_label):
+        elif is_ppo:
             mode_display = "PPO-Clip (Nguyễn Hồng Thái)"
-        elif "DQN" in str(agent_label):
+        elif is_baseline:
+            mode_display = "Rule-based Baseline"
+        elif is_sarsa:
+            mode_display = "Semi-gradient SARSA"
+        elif is_double_q:
+            mode_display = "Double Q-learning"
+        elif is_mc:
+            mode_display = "On-policy Monte Carlo"
+        elif is_dqn:
             mode_display = "DQN (PyTorch)"
         else:
             mode_display = "Q-Learning"
@@ -307,20 +336,21 @@ class HighwayView:
         # 5. THANH ĐIỀU KHIỂN CHÍNH GỌN GÀNG (MAIN VIEW - CHỈ 4 NÚT)
         # ---------------------------------------------------------
         pause_label = "Space · Tiếp tục" if paused else "Space · Tạm dừng"
-        ai_name = "PPO" if "PPO" in str(agent_label) else "DQN"
-        mode_btn_label = f"Tab · AI: {ai_name}" if mode == "agent" else "Tab · Lái: Phím"
+        ai_short = "PPO" if is_ppo else ("Baseline" if is_baseline else ("SARSA" if is_sarsa else ("Double Q" if is_double_q else ("MC" if is_mc else ("DQN" if is_dqn else "Q-Learn")))))
+        mode_btn_label = f"Tab · AI: {ai_short}" if mode == "agent" else "Tab · Lái: Phím"
 
         main_buttons = [
             ("pause", pause_label, 36, 175, False),
             ("mode", mode_btn_label, 226, 210, False),
-            ("menu_toggle", "☰ CÀI ĐẶT & KỊCH BẢN (M)", 451, 270, True),
+            ("menu_toggle", "≡ CÀI ĐẶT & KỊCH BẢN (M)", 451, 270, True),
             ("reset", "R · Chạy lại từ đầu", 736, 185, False),
         ]
 
         for key, label, x, width, is_highlight in main_buttons:
             rect = pygame.Rect(x, 580, width, 44)
-            self.buttons[key] = rect
-            is_hover = rect.collidepoint(mouse_pos)
+            if not self.menu_open:
+                self.buttons[key] = rect
+            is_hover = (not self.menu_open) and rect.collidepoint(mouse_pos)
             bg_col = PANEL_HOVER if is_hover else (PANEL if not is_highlight else (25, 42, 58))
             border_col = MINT if (is_hover or is_highlight) else PANEL_BORDER
             pygame.draw.rect(self.screen, bg_col, rect, border_radius=8)
@@ -336,9 +366,9 @@ class HighwayView:
         if pygame.time.get_ticks() < self.toast_expire and self.toast_text:
             pygame.draw.rect(self.screen, (24, 42, 54), toast_rect, border_radius=8)
             pygame.draw.rect(self.screen, self.toast_color, toast_rect, width=1, border_radius=8)
-            self.text(f"✓ {self.toast_text}", 946, 594, 12, self.toast_color)
+            self.text(f"● {self.toast_text}", 946, 594, 12, self.toast_color)
         else:
-            self.text("Bấm M hoặc nút ☰ để mở Cài đặt", 946, 594, 12, MUTED)
+            self.text("Bấm M hoặc nút ≡ để mở Cài đặt", 946, 594, 12, MUTED)
 
         # Chú thích phím tắt chân trang
         self.text(
@@ -371,7 +401,7 @@ class HighwayView:
             pygame.draw.rect(self.screen, MODAL_BORDER, modal_rect, width=2, border_radius=14)
 
             # --- Header Menu ---
-            self.text("☰ BẢNG CÀI ĐẶT & KỊCH BẢN MÔ PHỎNG", modal_rect.x + 28, modal_rect.y + 20, 20, MINT)
+            self.text("≡ BẢNG CÀI ĐẶT & KỊCH BẢN MÔ PHỎNG", modal_rect.x + 28, modal_rect.y + 20, 20, MINT)
             self.text("Thay đổi có hiệu lực ngay lập tức — Xe tiếp tục chạy không bị reset", modal_rect.x + 28, modal_rect.y + 46, 13, MUTED)
 
             # Nút đóng góc phải
@@ -380,7 +410,7 @@ class HighwayView:
             is_ct_hover = close_top_rect.collidepoint(mouse_pos)
             pygame.draw.rect(self.screen, PANEL_HOVER if is_ct_hover else PANEL, close_top_rect, border_radius=6)
             pygame.draw.rect(self.screen, RED if is_ct_hover else PANEL_BORDER, close_top_rect, width=1, border_radius=6)
-            self.text("✕ Đóng (M / Esc)", close_top_rect.x + 14, close_top_rect.y + 8, 13, RED if is_ct_hover else TEXT)
+            self.text("× Đóng (M / Esc)", close_top_rect.x + 14, close_top_rect.y + 8, 13, RED if is_ct_hover else TEXT)
 
             pygame.draw.line(self.screen, PANEL_BORDER, (modal_rect.x + 28, modal_rect.y + 76), (modal_rect.right - 28, modal_rect.y + 76), 1)
 
@@ -483,10 +513,12 @@ class HighwayView:
             # --- Mục 5: Chế Độ Điều Khiển & Thuật Toán ---
             sec5_y = modal_rect.y + 424
             self.text("6. CHẾ ĐỘ ĐIỀU KHIỂN & THUẬT TOÁN:", modal_rect.x + 28, sec5_y, 13, MINT)
-            ai_menu_desc = "PPO-Clip (PyTorch · Nguyễn Hồng Thái AI tự lái)" if "PPO" in str(agent_label) else ("Deep Q-Network (PyTorch Double DQN AI tự lái)" if "DQN" in str(agent_label) else "Tabular Q-learning AI tự lái")
             mode_opts = [
-                ("menu_mode_agent", ai_menu_desc, modal_rect.x + 28, sec5_y + 22, 442, mode == "agent"),
-                ("menu_mode_keyboard", "Người tự lái bằng bàn phím (Phím mũi tên ← → ↑ ↓)", modal_rect.x + 482, sec5_y + 22, 442, mode == "keyboard"),
+                ("menu_mode_agent", "DQN (PyTorch)", modal_rect.x + 28, sec5_y + 22, 174, mode == "agent" and is_dqn),
+                ("menu_mode_ppo", "PPO-Clip (Thái)", modal_rect.x + 210, sec5_y + 22, 174, mode == "agent" and is_ppo),
+                ("menu_mode_sarsa", "SARSA (PyTorch)", modal_rect.x + 392, sec5_y + 22, 174, mode == "agent" and is_sarsa),
+                ("menu_mode_baseline", "Baseline (Luật)", modal_rect.x + 574, sec5_y + 22, 174, mode == "agent" and is_baseline),
+                ("menu_mode_keyboard", "Bàn phím (Tự lái)", modal_rect.x + 756, sec5_y + 22, 174, mode == "keyboard"),
             ]
             for btn_key, m_lbl, mx, my, mw, is_active in mode_opts:
                 m_rect = pygame.Rect(mx, my, mw, 38)
@@ -505,7 +537,7 @@ class HighwayView:
             is_foot_hover = foot_btn_rect.collidepoint(mouse_pos)
             pygame.draw.rect(self.screen, (32, 60, 52) if is_foot_hover else (22, 42, 38), foot_btn_rect, border_radius=8)
             pygame.draw.rect(self.screen, MINT, foot_btn_rect, width=1, border_radius=8)
-            self.text("✕  ĐÓNG CÀI ĐẶT & TIẾP TỤC CHẠY (Bấm phím M hoặc Esc)", foot_btn_rect.x + 240, foot_btn_rect.y + 13, 15, MINT)
+            self.text("×  ĐÓNG CÀI ĐẶT & TIẾP TỤC CHẠY (Bấm phím M hoặc Esc)", foot_btn_rect.x + 240, foot_btn_rect.y + 13, 15, MINT)
 
     def save(self, path: str | Path):
         target = Path(path)

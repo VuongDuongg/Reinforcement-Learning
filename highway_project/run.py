@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import random
+from typing import Any
 
 
 def parse_traffic(value: str) -> str:
@@ -30,7 +32,7 @@ def parse_traffic(value: str) -> str:
 
 def main():
     parser = argparse.ArgumentParser(description="Môi trường xe né vật cản và Q-learning / Deep Q-Network.")
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--seed", type=int, default=None, help="Hạt giống ngẫu nhiên (mặc định tự sinh ngẫu nhiên mỗi lần mở)")
     parser.add_argument("--lanes", type=int, choices=range(2, 7), default=3, metavar="2..6", help="Số làn đường cao tốc (2..6, mặc định 3)")
     parser.add_argument(
         "--traffic",
@@ -55,8 +57,8 @@ def main():
     parser.add_argument("--headless", action="store_true", help="Chạy kiểm tra không mở cửa sổ")
     parser.add_argument("--steps", type=int, default=100, help="Số bước tối đa cho chế độ headless")
     parser.add_argument("--screenshot", help="Lưu ảnh PNG giao diện")
-    parser.add_argument("--algo", choices=["auto", "dqn", "q_learning", "ppo"], default="auto", help="Thuật toán sử dụng")
-    parser.add_argument("--model", help="Đường dẫn mô hình (bảng Q hoặc checkpoint DQN .pth)")
+    parser.add_argument("--algo", choices=["auto", "dqn", "ppo", "sarsa", "double_q", "mc", "q_learning", "baseline"], default="auto", help="Thuật toán sử dụng (dqn, ppo = PPO-Clip PyTorch, sarsa = Semi-gradient SARSA PyTorch, double_q = Double Q-learning tuyến tính, mc = On-policy Monte Carlo, q_learning, baseline)")
+    parser.add_argument("--model", help="Đường dẫn mô hình (bảng Q .npz hoặc checkpoint PyTorch .pth của DQN/PPO/SARSA)")
     parser.add_argument("--auto-reset", action="store_true", help="Agent tự chuyển episode sau 2 giây")
     args = parser.parse_args()
     if args.steps <= 0:
@@ -65,6 +67,7 @@ def main():
         parser.error("--speed phải lớn hơn 0")
     if args.max_speed < args.speed:
         parser.error("--max-speed phải lớn hơn hoặc bằng --speed")
+    initial_seed = args.seed if args.seed is not None else random.SystemRandom().randint(0, 999_999)
     os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
     import tempfile
     os.environ.setdefault("MPLCONFIGDIR", tempfile.gettempdir())
@@ -82,6 +85,10 @@ def main():
     from .algorithms.q_agent import DEFAULT_MODEL as DEFAULT_Q_MODEL, QLearningAgent
     from .algorithms.dqn_agent import DEFAULT_MODEL as DEFAULT_DQN_MODEL, DQNAgent
     from .algorithms.ppo_agent import DEFAULT_MODEL as DEFAULT_PPO_MODEL, PPOAgent
+    from .algorithms.sarsa_agent import DEFAULT_MODEL as DEFAULT_SARSA_MODEL, SarsaAgent
+    from .algorithms.double_q_agent import DEFAULT_MODEL as DEFAULT_DOUBLE_Q_MODEL, DoubleQLearningAgent
+    from .algorithms.mc_agent import DEFAULT_MODEL as DEFAULT_MC_MODEL, OnPolicyMCAgent
+    from .algorithms.baseline_agent import RuleBasedAgent
     from .gui.view import HighwayView
 
     traffic_ranges = {
@@ -92,7 +99,7 @@ def main():
     t_min, t_max = traffic_ranges.get(args.traffic_speed, (14.0, 26.5))
 
     env = make_env(
-        seed=args.seed,
+        seed=initial_seed,
         config={
             "lanes_count": args.lanes,
             "vehicles_count": args.traffic,
@@ -114,18 +121,26 @@ def main():
     # Tự động nhận diện thuật toán nếu chọn auto
     if algo == "auto":
         if model_path:
-            if "ppo" in model_path.name.lower():
+            stem_lower = model_path.stem.lower()
+            if "ppo" in stem_lower:
                 algo = "ppo"
-            elif model_path.suffix in (".pth", ".pt"):
-                algo = "dqn"
+            elif "sarsa" in stem_lower:
+                algo = "sarsa"
+            elif "double_q" in stem_lower:
+                algo = "double_q"
+            elif stem_lower.startswith("mc"):
+                algo = "mc"
             else:
-                algo = "q_learning"
+                algo = "dqn" if model_path.suffix in (".pth", ".pt") else "q_learning"
         elif DEFAULT_DQN_MODEL.exists():
             algo = "dqn"
             model_path = DEFAULT_DQN_MODEL
         elif DEFAULT_PPO_MODEL.exists():
             algo = "ppo"
             model_path = DEFAULT_PPO_MODEL
+        elif DEFAULT_SARSA_MODEL.exists():
+            algo = "sarsa"
+            model_path = DEFAULT_SARSA_MODEL
         elif DEFAULT_Q_MODEL.exists():
             algo = "q_learning"
             model_path = DEFAULT_Q_MODEL
@@ -133,37 +148,82 @@ def main():
             algo = "dqn"
             model_path = DEFAULT_DQN_MODEL
 
-    if algo == "ppo":
-        target_path = model_path or DEFAULT_PPO_MODEL
-        try:
-            agent = PPOAgent.load(target_path)
-        except FileNotFoundError:
-            if args.mode == "agent":
-                parser.error(f"Chưa có mô hình PPO tại {target_path}. Chạy python -m highway_project.train_ppo trước.")
-            agent = PPOAgent()
-            agent.label = "PPO-Clip (PyTorch) chưa huấn luyện · Nguyễn Hồng Thái"
-    elif algo == "dqn":
-        target_path = model_path or DEFAULT_DQN_MODEL
-        try:
-            agent = DQNAgent.load(target_path)
-            agent.epsilon = 0.0
-        except FileNotFoundError:
-            if args.mode == "agent":
-                parser.error(f"Chưa có mô hình DQN tại {target_path}. Chạy python -m highway_project.train_dqn trước.")
-            agent = DQNAgent()
-            agent.label = "DQN (PyTorch) chưa huấn luyện"
-    else:
-        target_path = model_path or DEFAULT_Q_MODEL
-        try:
-            agent = QLearningAgent.load(target_path)
-        except FileNotFoundError:
-            if args.mode == "agent":
-                parser.error(f"Chưa có bảng Q tại {target_path}. Chạy python -m highway_project.train trước.")
-            agent = QLearningAgent()
-            agent.label = "Q-LEARNING chưa huấn luyện (giữ tốc khi bằng điểm)"
+    agent_cache: dict[str, Any] = {}
+
+    def build_agent(target_algo: str, custom_path: Path | None = None, *, strict: bool = False):
+        if custom_path is None and target_algo in agent_cache:
+            return agent_cache[target_algo]
+
+        if target_algo == "ppo":
+            target_path = custom_path or DEFAULT_PPO_MODEL
+            try:
+                loaded = PPOAgent.load(target_path)
+            except FileNotFoundError:
+                if strict:
+                    parser.error(f"Chưa có mô hình PPO tại {target_path}. Chạy python -m highway_project.train_ppo trước.")
+                loaded = PPOAgent()
+                loaded.label = "PPO-Clip (PyTorch) chưa huấn luyện · Nguyễn Hồng Thái"
+        elif target_algo == "baseline":
+            loaded = RuleBasedAgent()
+            loaded.label = "Rule-based Baseline (Tập luật Heuristic)"
+        elif target_algo == "sarsa":
+            target_path = custom_path or DEFAULT_SARSA_MODEL
+            try:
+                loaded = SarsaAgent.load(target_path)
+                loaded.epsilon = 0.0
+            except FileNotFoundError:
+                if strict:
+                    parser.error(f"Chưa có mô hình SARSA tại {target_path}. Chạy python -m highway_project.train_sarsa trước.")
+                loaded = SarsaAgent(epsilon=0.0)
+                loaded.label = "Semi-gradient SARSA (Ngô Tuấn Anh · chưa huấn luyện)"
+        elif target_algo == "double_q":
+            target_path = custom_path or DEFAULT_DOUBLE_Q_MODEL
+            try:
+                loaded = DoubleQLearningAgent.load(target_path)
+                loaded.epsilon = 0.0
+            except FileNotFoundError:
+                if strict:
+                    parser.error(f"Chưa có mô hình Double Q-learning tại {target_path}. Chạy python -m highway_project.train_double_q trước.")
+                loaded = DoubleQLearningAgent(epsilon=0.0)
+                loaded.label = "Double Q-learning · chưa huấn luyện"
+        elif target_algo == "mc":
+            target_path = custom_path or DEFAULT_MC_MODEL
+            try:
+                loaded = OnPolicyMCAgent.load(target_path)
+            except FileNotFoundError:
+                if strict:
+                    parser.error(f"Chưa có mô hình MC tại {target_path}. Chạy python -m highway_project.train_mc trước.")
+                loaded = OnPolicyMCAgent()
+                loaded.label = "On-policy Monte Carlo · Sơn · chưa huấn luyện"
+            loaded.greedy = True  # demo: luôn chọn A* thay vì lấy mẫu π
+        elif target_algo == "dqn":
+            target_path = custom_path or DEFAULT_DQN_MODEL
+            try:
+                loaded = DQNAgent.load(target_path)
+                loaded.epsilon = 0.0
+            except FileNotFoundError:
+                if strict:
+                    parser.error(f"Chưa có mô hình DQN tại {target_path}. Chạy python -m highway_project.train_dqn trước.")
+                loaded = DQNAgent(epsilon=0.0)
+                loaded.label = "DQN (PyTorch) chưa huấn luyện"
+        else:
+            target_path = custom_path or DEFAULT_Q_MODEL
+            try:
+                loaded = QLearningAgent.load(target_path)
+            except FileNotFoundError:
+                if strict:
+                    parser.error(f"Chưa có bảng Q tại {target_path}. Chạy python -m highway_project.train trước.")
+                loaded = QLearningAgent()
+                loaded.label = "Q-LEARNING chưa huấn luyện (giữ tốc khi bằng điểm)"
+
+        if custom_path is None:
+            agent_cache[target_algo] = loaded
+        return loaded
+
+    agent = build_agent(algo, model_path, strict=(args.mode == "agent" and args.headless))
 
     motion = MotionBuffer()
-    seed, episode, mode = args.seed, 0, args.mode
+    seed, episode, mode = initial_seed, 0, args.mode
     view = None
     try:
         view = HighwayView(headless=args.headless)
@@ -351,10 +411,33 @@ def main():
                         elif clicked == "menu_preset_4":
                             live_reconfigure(lanes=4, traffic="none", speed=90.0, traffic_speed="normal", toast="Kịch bản 4: 4 làn · Đường vắng (Xe tiếp tục chạy)")
                         elif clicked == "menu_mode_agent":
+                            algo = "dqn"
+                            agent = build_agent("dqn")
                             mode = "agent"
                             agent.reset(seed=seed)
                             pending_action = 1
                             view.show_toast("Chế độ: AI tự lái (DQN)")
+                        elif clicked == "menu_mode_ppo":
+                            algo = "ppo"
+                            agent = build_agent("ppo")
+                            mode = "agent"
+                            agent.reset(seed=seed)
+                            pending_action = 1
+                            view.show_toast("Chế độ: AI tự lái (PPO-Clip · Thái)")
+                        elif clicked == "menu_mode_sarsa":
+                            algo = "sarsa"
+                            agent = build_agent("sarsa")
+                            mode = "agent"
+                            agent.reset(seed=seed)
+                            pending_action = 1
+                            view.show_toast("Chế độ: AI tự lái (Semi-gradient SARSA)")
+                        elif clicked == "menu_mode_baseline":
+                            algo = "baseline"
+                            agent = build_agent("baseline")
+                            mode = "agent"
+                            agent.reset(seed=seed)
+                            pending_action = 1
+                            view.show_toast("Chế độ: AI tự lái (Rule-based Baseline)")
                         elif clicked == "menu_mode_keyboard":
                             mode = "keyboard"
                             agent.reset(seed=seed)
@@ -367,15 +450,17 @@ def main():
                             command = clicked
 
                 elif event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_m:
+                    scancode = getattr(event, "scancode", None)
+                    ch = getattr(event, "unicode", "").lower()
+                    if event.key == pygame.K_m or scancode == pygame.KSCAN_M or ch == "m":
                         view.toggle_menu()
-                    elif event.key == pygame.K_ESCAPE:
+                    elif event.key == pygame.K_ESCAPE or scancode == pygame.KSCAN_ESCAPE:
                         if view.menu_open:
                             view.menu_open = False
                         else:
                             running = False
                     else:
-                        command = {
+                        key_map = {
                             pygame.K_SPACE: "pause",
                             pygame.K_r: "reset",
                             pygame.K_n: "new",
@@ -388,9 +473,41 @@ def main():
                             pygame.K_2: "preset_2",
                             pygame.K_3: "preset_3",
                             pygame.K_4: "preset_4",
-                        }.get(event.key)
+                        }
+                        scan_map = {
+                            pygame.KSCAN_SPACE: "pause",
+                            pygame.KSCAN_R: "reset",
+                            pygame.KSCAN_N: "new",
+                            pygame.KSCAN_TAB: "mode",
+                            pygame.KSCAN_L: "lanes",
+                            pygame.KSCAN_T: "traffic",
+                            pygame.KSCAN_S: "speed",
+                            pygame.KSCAN_F: "traffic_speed",
+                            pygame.KSCAN_1: "preset_1",
+                            pygame.KSCAN_2: "preset_2",
+                            pygame.KSCAN_3: "preset_3",
+                            pygame.KSCAN_4: "preset_4",
+                        }
+                        char_map = {
+                            "r": "reset",
+                            "n": "new",
+                            "l": "lanes",
+                            "t": "traffic",
+                            "s": "speed",
+                            "f": "traffic_speed",
+                            "1": "preset_1",
+                            "2": "preset_2",
+                            "3": "preset_3",
+                            "4": "preset_4",
+                        }
+                        command = key_map.get(event.key) or scan_map.get(scancode) or char_map.get(ch)
                         if mode == "keyboard" and not paused and not done:
-                            pending_action = {pygame.K_LEFT: 0, pygame.K_RIGHT: 2, pygame.K_UP: 3, pygame.K_DOWN: 4}.get(event.key, pending_action)
+                            pending_action = {
+                                pygame.K_LEFT: 0,
+                                pygame.K_RIGHT: 2,
+                                pygame.K_UP: 3,
+                                pygame.K_DOWN: 4,
+                            }.get(event.key, pending_action)
                 if command == "pause":
                     paused = not paused
                     accumulator, pending_action = 0.0, 1
@@ -409,7 +526,19 @@ def main():
                     agent.reset(seed=seed)
                     pending_action = 1
                     if view:
-                        m_str = "AI tự lái (DQN)" if mode == "agent" else "Người tự lái (Phím)"
+                        if algo == "baseline":
+                            ai_name = "Rule-based Baseline"
+                        elif algo == "sarsa":
+                            ai_name = "SARSA"
+                        elif algo == "double_q":
+                            ai_name = "Double Q-learning"
+                        elif algo == "mc":
+                            ai_name = "On-policy MC"
+                        elif algo == "dqn":
+                            ai_name = "DQN"
+                        else:
+                            ai_name = "Q-Learning"
+                        m_str = f"AI tự lái ({ai_name})" if mode == "agent" else "Người tự lái (Phím)"
                         view.show_toast(f"Chế độ: {m_str}")
                 elif command == "lanes":
                     next_lanes = 2 if current_lanes >= 6 else current_lanes + 1

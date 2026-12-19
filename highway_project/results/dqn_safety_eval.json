@@ -1,0 +1,336 @@
+{
+  "model": "dqn_model.pth",
+  "use_safety_shield": true,
+  "evaluation": [
+    {
+      "traffic": 0,
+      "episodes": 10,
+      "success_rate": 1.0,
+      "collision_rate": 0.0,
+      "mean_reward": 60.13769858541879,
+      "mean_speed_kmh": 100.31539717083784,
+      "details": [
+        {
+          "seed": 1000000,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1002.17515421188,
+          "reward": 60.13769858541879,
+          "mean_speed_kmh": 100.31539717083784,
+          "lane_change_requests": 1,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000001,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1002.17515421188,
+          "reward": 60.13769858541879,
+          "mean_speed_kmh": 100.31539717083784,
+          "lane_change_requests": 1,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000002,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1002.17515421188,
+          "reward": 60.13769858541879,
+          "mean_speed_kmh": 100.31539717083784,
+          "lane_change_requests": 1,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000003,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1002.17515421188,
+          "reward": 60.13769858541879,
+          "mean_speed_kmh": 100.31539717083784,
+          "lane_change_requests": 1,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000004,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1002.17515421188,
+          "reward": 60.13769858541879,
+          "mean_speed_kmh": 100.31539717083784,
+          "lane_change_requests": 1,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000005,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1002.17515421188,
+          "reward": 60.13769858541879,
+          "mean_speed_kmh": 100.31539717083784,
+          "lane_change_requests": 1,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000006,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1002.17515421188,
+          "reward": 60.13769858541879,
+          "mean_speed_kmh": 100.31539717083784,
+          "lane_change_requests": 1,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000007,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1002.17515421188,
+          "reward": 60.13769858541879,
+          "mean_speed_kmh": 100.31539717083784,
+          "lane_change_requests": 1,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000008,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1002.17515421188,
+          "reward": 60.13769858541879,
+          "mean_speed_kmh": 100.31539717083784,
+          "lane_change_requests": 1,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000009,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1002.17515421188,
+          "reward": 60.13769858541879,
+          "mean_speed_kmh": 100.31539717083784,
+          "lane_change_requests": 1,
+          "end_reason": "success"
+        }
+      ]
+    },
+    {
+      "traffic": 6,
+      "episodes": 10,
+      "success_rate": 1.0,
+      "collision_rate": 0.0,
+      "mean_reward": 60.11192872687693,
+      "mean_speed_kmh": 96.65445737035066,
+      "details": [
+        {
+          "seed": 1000000,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1001.1751584814479,
+          "reward": 60.07134929270947,
+          "mean_speed_kmh": 85.46391348519148,
+          "lane_change_requests": 1,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000001,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1002.17515421188,
+          "reward": 60.13769858541879,
+          "mean_speed_kmh": 100.31539717083784,
+          "lane_change_requests": 1,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000002,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1001.6751542118909,
+          "reward": 60.112698585418805,
+          "mean_speed_kmh": 99.43675752479787,
+          "lane_change_requests": 1,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000003,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1002.17515421188,
+          "reward": 60.13769858541879,
+          "mean_speed_kmh": 100.31539717083784,
+          "lane_change_requests": 1,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000004,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1001.1751584814451,
+          "reward": 60.071349292709456,
+          "mean_speed_kmh": 82.34194404281007,
+          "lane_change_requests": 1,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000005,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1002.17515421188,
+          "reward": 60.13769858541879,
+          "mean_speed_kmh": 100.31539717083784,
+          "lane_change_requests": 1,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000006,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1002.17515421188,
+          "reward": 60.13769858541879,
+          "mean_speed_kmh": 100.31539717083784,
+          "lane_change_requests": 1,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000007,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1002.17515421188,
+          "reward": 60.13769858541879,
+          "mean_speed_kmh": 100.31539717083784,
+          "lane_change_requests": 1,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000008,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1002.17515421188,
+          "reward": 60.13769858541879,
+          "mean_speed_kmh": 100.31539717083784,
+          "lane_change_requests": 1,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000009,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1000.1751584814394,
+          "reward": 60.037698585418816,
+          "mean_speed_kmh": 97.40957562568006,
+          "lane_change_requests": 1,
+          "end_reason": "success"
+        }
+      ]
+    },
+    {
+      "traffic": 12,
+      "episodes": 10,
+      "success_rate": 1.0,
+      "collision_rate": 0.0,
+      "mean_reward": 59.629229340250404,
+      "mean_speed_kmh": 98.4528276014747,
+      "details": [
+        {
+          "seed": 1000000,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1000.6243647523602,
+          "reward": 60.04269858541894,
+          "mean_speed_kmh": 95.39561635317894,
+          "lane_change_requests": 2,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000001,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1002.7737908118379,
+          "reward": 60.14769858541879,
+          "mean_speed_kmh": 102.69756528835688,
+          "lane_change_requests": 3,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000002,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1000.1751584814465,
+          "reward": 60.03769858541899,
+          "mean_speed_kmh": 87.69231868978501,
+          "lane_change_requests": 1,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000003,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1002.1751602847694,
+          "reward": 60.13769858541877,
+          "mean_speed_kmh": 101.72829008873697,
+          "lane_change_requests": 1,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000004,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1001.2519467482396,
+          "reward": 58.122698585418824,
+          "mean_speed_kmh": 102.83630479060292,
+          "lane_change_requests": 3,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000005,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1001.7455121869975,
+          "reward": 59.64769858541883,
+          "mean_speed_kmh": 96.81915008445478,
+          "lane_change_requests": 3,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000006,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1002.1806985363023,
+          "reward": 60.1379448751715,
+          "mean_speed_kmh": 101.15888042051415,
+          "lane_change_requests": 1,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000007,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1000.175158774003,
+          "reward": 60.03769858541878,
+          "mean_speed_kmh": 100.95670302941632,
+          "lane_change_requests": 1,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000008,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1001.7458199171119,
+          "reward": 60.09769858541879,
+          "mean_speed_kmh": 100.31539717083784,
+          "lane_change_requests": 3,
+          "end_reason": "success"
+        },
+        {
+          "seed": 1000009,
+          "success": true,
+          "crashed": false,
+          "distance_m": 1002.7861567402363,
+          "reward": 57.88275984398184,
+          "mean_speed_kmh": 94.92805009886331,
+          "lane_change_requests": 5,
+          "end_reason": "success"
+        }
+      ]
+    }
+  ]
+}

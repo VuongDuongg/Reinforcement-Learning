@@ -41,17 +41,19 @@ def interactive_menu() -> list[str]:
     safe_print("  Chọn kịch bản muốn chạy:")
     safe_print()
     safe_print("   [1] Mặc định: Cao tốc 3 làn · Mật độ Bình thường (20 xe) · Tốc độ 72 km/h (DQN)")
-    safe_print("   [2] Kịch bản 1: Cao tốc hẹp 2 làn · Mật độ Thưa thớt (8 xe) · Tốc độ cao 90 km/h")
-    safe_print("   [3] Kịch bản 2: Cao tốc mở rộng 5 làn · Mật độ Dày đặc (38 xe) · Dòng xe nhanh")
-    safe_print("   [4] Kịch bản 3: Đường vắng không có xe (4 làn, 90 km/h, chỉ né xe hỏng)")
-    safe_print("   [5] Kịch bản 4: Tự lái bằng bàn phím (Người điều khiển)")
-    safe_print("   [6] TỰ TÙY BIẾN CHI TIẾT (Chọn số làn, mật độ xe, tốc độ theo ý bạn)")
+    safe_print("   [2] Thuật toán 2: Semi-gradient SARSA (PyTorch · Ngô Tuấn Anh) · Cao tốc 3 làn · 72 km/h")
+    safe_print("   [3] Thuật toán Đối sánh: Rule-based Baseline (Tập luật Heuristic · Không cần học)")
+    safe_print("   [4] Kịch bản 1: Cao tốc hẹp 2 làn · Mật độ Thưa thớt (8 xe) · Tốc độ cao 90 km/h")
+    safe_print("   [5] Kịch bản 2: Cao tốc mở rộng 5 làn · Mật độ Dày đặc (38 xe) · Dòng xe nhanh")
+    safe_print("   [6] Kịch bản 3: Đường vắng không có xe (4 làn, 90 km/h, chỉ né xe hỏng)")
+    safe_print("   [7] Kịch bản 4: Tự lái bằng bàn phím (Người điều khiển)")
+    safe_print("   [8] TỰ TÙY BIẾN CHI TIẾT (Chọn thuật toán, số làn, mật độ xe, tốc độ theo ý bạn)")
     safe_print("   [0] Thoát")
     safe_print()
     safe_print("=" * 78)
 
     try:
-        choice = input("Nhập lựa chọn của bạn [1-6] (Mặc định: 1): ").strip()
+        choice = input("Nhập lựa chọn của bạn [1-8] (Mặc định: 1): ").strip()
     except EOFError:
         return ["--algo", "dqn", "--mode", "agent", "--auto-reset"]
     except KeyboardInterrupt:
@@ -60,16 +62,20 @@ def interactive_menu() -> list[str]:
     if not choice or choice == "1":
         return ["--algo", "dqn", "--mode", "agent", "--auto-reset"]
     elif choice == "2":
-        return ["--lanes", "2", "--traffic", "sparse", "--speed", "90", "--max-speed", "120", "--algo", "dqn", "--mode", "agent", "--auto-reset"]
+        return ["--algo", "sarsa", "--mode", "agent", "--auto-reset"]
     elif choice == "3":
-        return ["--lanes", "5", "--traffic", "dense", "--speed", "80", "--max-speed", "110", "--traffic-speed", "fast", "--algo", "dqn", "--mode", "agent", "--auto-reset"]
+        return ["--algo", "baseline", "--mode", "agent", "--auto-reset"]
     elif choice == "4":
-        return ["--lanes", "4", "--traffic", "none", "--speed", "90", "--algo", "dqn", "--mode", "agent", "--auto-reset"]
+        return ["--lanes", "2", "--traffic", "sparse", "--speed", "90", "--max-speed", "120", "--algo", "dqn", "--mode", "agent", "--auto-reset"]
     elif choice == "5":
+        return ["--lanes", "5", "--traffic", "dense", "--speed", "80", "--max-speed", "110", "--traffic-speed", "fast", "--algo", "dqn", "--mode", "agent", "--auto-reset"]
+    elif choice == "6":
+        return ["--lanes", "4", "--traffic", "none", "--speed", "90", "--algo", "dqn", "--mode", "agent", "--auto-reset"]
+    elif choice == "7":
         return ["--mode", "keyboard"]
     elif choice == "0":
         sys.exit(0)
-    elif choice == "6":
+    elif choice == "8":
         safe_print()
         safe_print("=" * 78)
         safe_print("                      CẤU HÌNH TÙY BIẾN KỊCH BẢN")
@@ -124,20 +130,30 @@ def interactive_menu() -> list[str]:
         tspd_map = {"1": "slow", "2": "normal", "3": "fast"}
         traffic_speed = tspd_map.get(tspd_in, "normal")
 
-        # 5. Chế độ điều khiển
+        # 5. Chế độ điều khiển & Thuật toán
         safe_print()
-        safe_print("  5. Chọn chế độ điều khiển:")
+        safe_print("  5. Chọn chế độ điều khiển / thuật toán:")
         safe_print("   [1] AI tự lái bằng Deep Q-Network (DQN - Mặc định)")
-        safe_print("   [2] Bạn tự lái bằng bàn phím")
+        safe_print("   [2] AI tự lái bằng Semi-gradient SARSA (PyTorch · Ngô Tuấn Anh)")
+        safe_print("   [3] AI tự lái bằng Rule-based Baseline (Tập luật Heuristic)")
+        safe_print("   [4] Bạn tự lái bằng bàn phím")
         try:
-            mode_in = input("Nhập lựa chọn [1-2] (Mặc định: 1): ").strip()
+            mode_in = input("Nhập lựa chọn [1-4] (Mặc định: 1): ").strip()
         except EOFError:
             mode_in = "1"
-        run_mode = "keyboard" if mode_in == "2" else "agent"
+        if mode_in == "2":
+            algo_choice, run_mode = "sarsa", "agent"
+        elif mode_in == "3":
+            algo_choice, run_mode = "baseline", "agent"
+        elif mode_in == "4":
+            algo_choice, run_mode = "dqn", "keyboard"
+        else:
+            algo_choice, run_mode = "dqn", "agent"
 
         safe_print()
         safe_print("=" * 78)
         safe_print("Đang khởi động mô phỏng với cấu hình:")
+        safe_print(f"  - Thuật toán: {algo_choice}")
         safe_print(f"  - Số làn đường: {lanes} làn")
         safe_print(f"  - Mật độ xe: {traffic}")
         safe_print(f"  - Vận tốc xuất phát: {speed} km/h")
@@ -151,7 +167,7 @@ def interactive_menu() -> list[str]:
             "--traffic", traffic,
             "--speed", speed,
             "--traffic-speed", traffic_speed,
-            "--algo", "dqn",
+            "--algo", algo_choice,
             "--mode", run_mode,
             "--auto-reset",
         ]
