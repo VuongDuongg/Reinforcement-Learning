@@ -55,7 +55,7 @@ def main():
     parser.add_argument("--headless", action="store_true", help="Chạy kiểm tra không mở cửa sổ")
     parser.add_argument("--steps", type=int, default=100, help="Số bước tối đa cho chế độ headless")
     parser.add_argument("--screenshot", help="Lưu ảnh PNG giao diện")
-    parser.add_argument("--algo", choices=["auto", "dqn", "q_learning"], default="auto", help="Thuật toán sử dụng")
+    parser.add_argument("--algo", choices=["auto", "dqn", "q_learning", "ppo"], default="auto", help="Thuật toán sử dụng")
     parser.add_argument("--model", help="Đường dẫn mô hình (bảng Q hoặc checkpoint DQN .pth)")
     parser.add_argument("--auto-reset", action="store_true", help="Agent tự chuyển episode sau 2 giây")
     args = parser.parse_args()
@@ -81,6 +81,7 @@ def main():
     from .gui.motion import MotionBuffer
     from .algorithms.q_agent import DEFAULT_MODEL as DEFAULT_Q_MODEL, QLearningAgent
     from .algorithms.dqn_agent import DEFAULT_MODEL as DEFAULT_DQN_MODEL, DQNAgent
+    from .algorithms.ppo_agent import DEFAULT_MODEL as DEFAULT_PPO_MODEL, PPOAgent
     from .gui.view import HighwayView
 
     traffic_ranges = {
@@ -113,10 +114,18 @@ def main():
     # Tự động nhận diện thuật toán nếu chọn auto
     if algo == "auto":
         if model_path:
-            algo = "dqn" if model_path.suffix in (".pth", ".pt") else "q_learning"
+            if "ppo" in model_path.name.lower():
+                algo = "ppo"
+            elif model_path.suffix in (".pth", ".pt"):
+                algo = "dqn"
+            else:
+                algo = "q_learning"
         elif DEFAULT_DQN_MODEL.exists():
             algo = "dqn"
             model_path = DEFAULT_DQN_MODEL
+        elif DEFAULT_PPO_MODEL.exists():
+            algo = "ppo"
+            model_path = DEFAULT_PPO_MODEL
         elif DEFAULT_Q_MODEL.exists():
             algo = "q_learning"
             model_path = DEFAULT_Q_MODEL
@@ -124,7 +133,16 @@ def main():
             algo = "dqn"
             model_path = DEFAULT_DQN_MODEL
 
-    if algo == "dqn":
+    if algo == "ppo":
+        target_path = model_path or DEFAULT_PPO_MODEL
+        try:
+            agent = PPOAgent.load(target_path)
+        except FileNotFoundError:
+            if args.mode == "agent":
+                parser.error(f"Chưa có mô hình PPO tại {target_path}. Chạy python -m highway_project.train_ppo trước.")
+            agent = PPOAgent()
+            agent.label = "PPO-Clip (PyTorch) chưa huấn luyện · Nguyễn Hồng Thái"
+    elif algo == "dqn":
         target_path = model_path or DEFAULT_DQN_MODEL
         try:
             agent = DQNAgent.load(target_path)

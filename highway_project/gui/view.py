@@ -94,10 +94,25 @@ class HighwayView:
         # ---------------------------------------------------------
         # 1. TIÊU ĐỀ CHÍNH & HUY HIỆU TRẠNG THÁI (HEADER)
         # ---------------------------------------------------------
-        self.text("RL / GYMNASIUM HIGHWAY-ENV  ·  DOUBLE DQN", 38, 16, 12, MINT)
+        if "PPO" in str(agent_label):
+            header_sub = "RL / GYMNASIUM HIGHWAY-ENV  ·  PPO-CLIP (NGUYỄN HỒNG THÁI)"
+            pygame.display.set_caption("Học Tăng Cường | Điều Khiển Xe Tự Hành Né Vật Cản Cao Tốc (PPO-Clip · Nguyễn Hồng Thái)")
+        elif "DQN" in str(agent_label):
+            header_sub = "RL / GYMNASIUM HIGHWAY-ENV  ·  DOUBLE DQN"
+            pygame.display.set_caption("Học Tăng Cường | Điều Khiển Xe Tự Hành Né Vật Cản Cao Tốc (DQN)")
+        else:
+            header_sub = "RL / GYMNASIUM HIGHWAY-ENV  ·  TABULAR Q-LEARNING"
+            pygame.display.set_caption("Học Tăng Cường | Điều Khiển Xe Tự Hành Né Vật Cản Cao Tốc (Q-Learning)")
+
+        self.text(header_sub, 38, 16, 12, MINT)
         self.text(f"Cao tốc {lanes_count} làn · Né chướng ngại vật tự động", 36, 34, 30)
 
-        algo_title = "Deep Q-Network (PyTorch)" if "DQN" in str(agent_label) else "Q-learning (Bảng Q)"
+        if "PPO" in str(agent_label):
+            algo_title = "PPO-Clip (PyTorch · Nguyễn Hồng Thái)"
+        elif "DQN" in str(agent_label):
+            algo_title = "Deep Q-Network (PyTorch)"
+        else:
+            algo_title = "Q-learning (Bảng Q)"
         density = info.get("sensors", {}).get("traffic_density", "normal")
         density_vi = {
             "sparse": "Thưa thớt",
@@ -261,9 +276,17 @@ class HighwayView:
         pygame.draw.rect(self.screen, PANEL_BORDER, right_p, width=1, border_radius=10)
 
         self.text("QUYẾT ĐỊNH & TRẠNG THÁI AI", 666, panel_y + 8, 12, MUTED)
-        mode_text = "BÀN PHÍM (TỰ LÁI)" if mode == "keyboard" else agent_label
-        self.text(f"Chế độ: {mode_text}", 666, panel_y + 28, 15, MINT)
-        
+        if mode == "keyboard":
+            mode_display = "BÀN PHÍM (TỰ LÁI)"
+        elif "PPO" in str(agent_label):
+            mode_display = "PPO-Clip (Nguyễn Hồng Thái)"
+        elif "DQN" in str(agent_label):
+            mode_display = "DQN (PyTorch)"
+        else:
+            mode_display = "Q-Learning"
+
+        self.text(f"Chế độ: {mode_display}", 666, panel_y + 28, 15, MINT)
+
         action_vi = {
             "LANE_LEFT": "← Chuyển làn trái",
             "IDLE": "● Giữ làn & tốc độ",
@@ -277,12 +300,15 @@ class HighwayView:
         status_text = "Đang đổi làn..." if is_changing else ("Cảnh báo va chạm!" if ego_front_gap < 25 else "Đường thông thoáng")
         status_col = YELLOW if is_changing else (RED if ego_front_gap < 25 else MUTED)
         self.text(f"Trạng thái: {status_text}", 980, panel_y + 28, 13, status_col)
+        if "2351170619" in str(agent_label):
+            self.text("MSV: 2351170619", 980, panel_y + 48, 13, MUTED)
 
         # ---------------------------------------------------------
         # 5. THANH ĐIỀU KHIỂN CHÍNH GỌN GÀNG (MAIN VIEW - CHỈ 4 NÚT)
         # ---------------------------------------------------------
         pause_label = "Space · Tiếp tục" if paused else "Space · Tạm dừng"
-        mode_btn_label = "Tab · AI: DQN" if mode == "agent" else "Tab · Lái: Phím"
+        ai_name = "PPO" if "PPO" in str(agent_label) else "DQN"
+        mode_btn_label = f"Tab · AI: {ai_name}" if mode == "agent" else "Tab · Lái: Phím"
 
         main_buttons = [
             ("pause", pause_label, 36, 175, False),
@@ -457,8 +483,9 @@ class HighwayView:
             # --- Mục 5: Chế Độ Điều Khiển & Thuật Toán ---
             sec5_y = modal_rect.y + 424
             self.text("6. CHẾ ĐỘ ĐIỀU KHIỂN & THUẬT TOÁN:", modal_rect.x + 28, sec5_y, 13, MINT)
+            ai_menu_desc = "PPO-Clip (PyTorch · Nguyễn Hồng Thái AI tự lái)" if "PPO" in str(agent_label) else ("Deep Q-Network (PyTorch Double DQN AI tự lái)" if "DQN" in str(agent_label) else "Tabular Q-learning AI tự lái")
             mode_opts = [
-                ("menu_mode_agent", "Deep Q-Network (PyTorch Double DQN AI tự lái)", modal_rect.x + 28, sec5_y + 22, 442, mode == "agent"),
+                ("menu_mode_agent", ai_menu_desc, modal_rect.x + 28, sec5_y + 22, 442, mode == "agent"),
                 ("menu_mode_keyboard", "Người tự lái bằng bàn phím (Phím mũi tên ← → ↑ ↓)", modal_rect.x + 482, sec5_y + 22, 442, mode == "keyboard"),
             ]
             for btn_key, m_lbl, mx, my, mw, is_active in mode_opts:
