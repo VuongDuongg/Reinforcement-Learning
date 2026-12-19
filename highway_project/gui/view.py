@@ -99,11 +99,14 @@ class HighwayView:
         is_baseline = "BASELINE" in str(agent_label).upper() or "RULE" in str(agent_label).upper()
         is_sarsa = "SARSA" in str(agent_label).upper()
         is_dqn = ("DQN" in str(agent_label).upper()) and not is_sarsa
+        is_double_q = "DOUBLE Q" in str(agent_label).upper()
         is_mc = "MONTE CARLO" in str(agent_label).upper()
         if is_baseline:
             header_algo = "RULE-BASED BASELINE"
         elif is_sarsa:
             header_algo = "SEMI-GRADIENT SARSA (PYTORCH)"
+        elif is_double_q:
+            header_algo = "DOUBLE Q-LEARNING (TUYẾN TÍNH)"
         elif is_mc:
             header_algo = "ON-POLICY MONTE CARLO"
         elif is_dqn:
@@ -117,6 +120,8 @@ class HighwayView:
             algo_title = "Rule-based Baseline (Tập luật Heuristic)"
         elif is_sarsa:
             algo_title = "Semi-gradient SARSA (PyTorch · Ngô Tuấn Anh)"
+        elif is_double_q:
+            algo_title = "Double Q-learning (xấp xỉ tuyến tính)"
         elif is_mc:
             algo_title = "On-policy first-visit MC control"
         elif is_dqn:
@@ -307,7 +312,7 @@ class HighwayView:
         # 5. THANH ĐIỀU KHIỂN CHÍNH GỌN GÀNG (MAIN VIEW - CHỈ 4 NÚT)
         # ---------------------------------------------------------
         pause_label = "Space · Tiếp tục" if paused else "Space · Tạm dừng"
-        ai_short = "Baseline" if is_baseline else ("SARSA" if is_sarsa else ("MC" if is_mc else ("DQN" if is_dqn else "Q-Learn")))
+        ai_short = "Baseline" if is_baseline else ("SARSA" if is_sarsa else ("Double Q" if is_double_q else ("MC" if is_mc else ("DQN" if is_dqn else "Q-Learn"))))
         mode_btn_label = f"Tab · AI: {ai_short}" if mode == "agent" else "Tab · Lái: Phím"
 
         main_buttons = [

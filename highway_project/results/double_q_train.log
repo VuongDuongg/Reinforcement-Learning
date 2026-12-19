@@ -1,0 +1,49 @@
+Train Double Q-learning: 300 episodes, α=0.01, γ=0.95
+{"episode": 20, "steps": 3270, "recent_success": 0.25, "recent_reward": 10.92, "epsilon": 0.909, "elapsed_s": 77.6}
+{"episode": 40, "steps": 6456, "recent_success": 0.15, "recent_reward": 3.4, "epsilon": 0.814, "elapsed_s": 99.3}
+{"episode": 60, "steps": 10054, "recent_success": 0.35, "recent_reward": 12.15, "epsilon": 0.718, "elapsed_s": 202.8}
+{"episode": 80, "steps": 13674, "recent_success": 0.2, "recent_reward": -0.79, "epsilon": 0.623, "elapsed_s": 294.7}
+{"episode": 100, "steps": 16819, "recent_success": 0.15, "recent_reward": -0.49, "epsilon": 0.527, "elapsed_s": 316.2}
+{"episode": 120, "steps": 19897, "recent_success": 0.35, "recent_reward": 14.3, "epsilon": 0.431, "elapsed_s": 348.9}
+{"episode": 140, "steps": 22913, "recent_success": 0.15, "recent_reward": 6.66, "epsilon": 0.336, "elapsed_s": 400.5, "val_score": -77.3, "val_success": 0.17, "val_collision": 0.83}
+{"episode": 160, "steps": 26387, "recent_success": 0.1, "recent_reward": -7.85, "epsilon": 0.24, "elapsed_s": 498.5, "val_score": -128.9, "val_success": 0.0, "val_collision": 1.0}
+{"episode": 180, "steps": 29608, "recent_success": 0.3, "recent_reward": 11.89, "epsilon": 0.145, "elapsed_s": 655.4, "val_score": 79.9, "val_success": 0.83, "val_collision": 0.17}
+{"episode": 200, "steps": 35032, "recent_success": 0.3, "recent_reward": 22.25, "epsilon": 0.05, "elapsed_s": 1106.3, "val_score": -45.1, "val_success": 0.33, "val_collision": 0.67}
+{"episode": 220, "steps": 39365, "recent_success": 0.25, "recent_reward": 17.11, "epsilon": 0.05, "elapsed_s": 1259.7, "val_score": 81.1, "val_success": 0.83, "val_collision": 0.17}
+{"episode": 240, "steps": 44203, "recent_success": 0.55, "recent_reward": 34.34, "epsilon": 0.05, "elapsed_s": 1732.3, "val_score": 35.9, "val_success": 0.67, "val_collision": 0.33}
+{"episode": 260, "steps": 48891, "recent_success": 0.5, "recent_reward": 33.21, "epsilon": 0.05, "elapsed_s": 2261.9, "val_score": 40.4, "val_success": 0.67, "val_collision": 0.33}
+{"episode": 280, "steps": 54204, "recent_success": 0.55, "recent_reward": 38.92, "epsilon": 0.05, "elapsed_s": 2605.5, "val_score": 38.4, "val_success": 0.67, "val_collision": 0.33}
+{"episode": 300, "steps": 58440, "recent_success": 0.45, "recent_reward": 25.79, "epsilon": 0.05, "elapsed_s": 2937.3, "val_score": 79.9, "val_success": 0.83, "val_collision": 0.17}
+Đã lưu model: C:\Users\Admin\Desktop\code\RL\highway_project\models\double_q_model.npz
+
+Trọng số đã học, trung bình (W1+W2)/2:
+feature                    LEFT     IDLE    RIGHT   FASTER   SLOWER
+bias                       0.02     0.30    -0.05     0.13     0.12
+speed                      0.21     1.20     0.14     0.51     0.89
+too_slow                  -0.19    -1.16    -0.19    -0.53    -0.81
+changing_lane              0.00    -0.65     0.00    -0.49    -0.52
+front_near                -0.45    -1.95    -0.43    -1.41    -1.71
+front_very_near           -0.33    -1.83    -0.28    -1.33    -1.60
+front_ttc_danger          -0.66    -1.09    -0.65    -0.95    -0.90
+left_exists                0.02     0.20     0.14     0.06     0.02
+left_free                  0.08     0.68     0.09     0.48     0.37
+left_front_near           -0.06    -0.27    -0.17    -0.31    -0.18
+left_rear_near            -0.02    -0.02    -0.18    -0.04    -0.03
+right_exists               0.20     0.00    -0.05     0.13     0.14
+right_free                 0.14     0.78    -0.01     0.46     0.43
+right_front_near          -0.16    -0.31    -0.03    -0.20    -0.38
+right_rear_near           -0.16     0.21     0.01    -0.05    -0.01
+left_better               -0.60    -0.31    -0.21    -0.29    -0.33
+right_better              -0.09    -0.10    -0.56    -0.27    -0.33
+danger_x_left_free        -0.58    -0.78    -0.21    -0.54    -0.55
+danger_x_right_free       -0.07    -0.48    -0.56    -0.47    -0.51
+danger_x_speed            -0.42    -0.90    -0.41    -0.51    -0.54
+free_road                  0.67     1.35     0.60     1.08     1.02
+free_x_headroom            0.04    -0.74     0.06     0.05    -0.41
+
+--- ĐÁNH GIÁ (môi trường mặc định: 3 làn, 1000 m, phần thưởng gốc) ---
+{"traffic": 0, "before_success": 0.0, "after_success": 1.0, "after_collision": 0.0, "after_speed_kmh": 86.2, "after_lane_changes": 1.0}
+{"traffic": 6, "before_success": 0.0, "after_success": 1.0, "after_collision": 0.0, "after_speed_kmh": 86.2, "after_lane_changes": 1.0}
+{"traffic": 12, "before_success": 0.0, "after_success": 1.0, "after_collision": 0.0, "after_speed_kmh": 86.2, "after_lane_changes": 1.0}
+
+Báo cáo: C:\Users\Admin\Desktop\code\RL\highway_project\results\double_q_report.json
