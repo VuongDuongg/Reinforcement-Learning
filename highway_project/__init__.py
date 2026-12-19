@@ -10,6 +10,7 @@ from .algorithms.sarsa_agent import (
     DEFAULT_MODEL as DEFAULT_SARSA_MODEL,
 )
 from .algorithms.q_agent import QLearningAgent, DEFAULT_MODEL as DEFAULT_Q_MODEL
+from .algorithms.ppo_agent import PPOAgent, ActorCritic, RolloutBuffer, DEFAULT_MODEL as DEFAULT_PPO_MODEL
 from .gui.view import HighwayView
 from .gui.motion import MotionBuffer
 
@@ -30,6 +31,10 @@ __all__ = [
     "DEFAULT_SARSA_MODEL",
     "QLearningAgent",
     "DEFAULT_Q_MODEL",
+    "PPOAgent",
+    "ActorCritic",
+    "RolloutBuffer",
+    "DEFAULT_PPO_MODEL",
     "HighwayView",
     "MotionBuffer",
 ]

@@ -9,6 +9,7 @@ from .sarsa_agent import (
     DEFAULT_MODEL as DEFAULT_SARSA_MODEL,
 )
 from .q_agent import QLearningAgent, DEFAULT_MODEL as DEFAULT_Q_MODEL
+from .ppo_agent import PPOAgent, ActorCritic, RolloutBuffer, DEFAULT_MODEL as DEFAULT_PPO_MODEL
 
 __all__ = [
     "CustomAgent",
@@ -24,4 +25,9 @@ __all__ = [
     "DEFAULT_SARSA_MODEL",
     "QLearningAgent",
     "DEFAULT_Q_MODEL",
+    "PPOAgent",
+    "ActorCritic",
+    "RolloutBuffer",
+    "DEFAULT_PPO_MODEL",
 ]
+

@@ -97,11 +97,15 @@ class HighwayView:
         # 1. TIÊU ĐỀ CHÍNH & HUY HIỆU TRẠNG THÁI (HEADER)
         # ---------------------------------------------------------
         is_baseline = "BASELINE" in str(agent_label).upper() or "RULE" in str(agent_label).upper()
+        is_ppo = "PPO" in str(agent_label).upper()
         is_sarsa = "SARSA" in str(agent_label).upper()
         is_dqn = ("DQN" in str(agent_label).upper()) and not is_sarsa
         is_double_q = "DOUBLE Q" in str(agent_label).upper()
         is_mc = "MONTE CARLO" in str(agent_label).upper()
-        if is_baseline:
+        if is_ppo:
+            header_algo = "PPO-CLIP (NGUYỄN HỒNG THÁI)"
+            pygame.display.set_caption("Học Tăng Cường | Điều Khiển Xe Tự Hành Né Vật Cản Cao Tốc (PPO-Clip · Nguyễn Hồng Thái)")
+        elif is_baseline:
             header_algo = "RULE-BASED BASELINE"
         elif is_sarsa:
             header_algo = "SEMI-GRADIENT SARSA (PYTORCH)"
@@ -116,7 +120,9 @@ class HighwayView:
         self.text(f"RL / GYMNASIUM HIGHWAY-ENV  ·  {header_algo}", 38, 16, 12, MINT)
         self.text(f"Cao tốc {lanes_count} làn · Né chướng ngại vật tự động", 36, 34, 30)
 
-        if is_baseline:
+        if is_ppo:
+            algo_title = "PPO-Clip (PyTorch · Nguyễn Hồng Thái)"
+        elif is_baseline:
             algo_title = "Rule-based Baseline (Tập luật Heuristic)"
         elif is_sarsa:
             algo_title = "Semi-gradient SARSA (PyTorch · Ngô Tuấn Anh)"
@@ -291,9 +297,25 @@ class HighwayView:
         pygame.draw.rect(self.screen, PANEL_BORDER, right_p, width=1, border_radius=10)
 
         self.text("QUYẾT ĐỊNH & TRẠNG THÁI AI", 666, panel_y + 8, 12, MUTED)
-        mode_text = "BÀN PHÍM (TỰ LÁI)" if mode == "keyboard" else agent_label
-        self.text(f"Chế độ: {mode_text}", 666, panel_y + 28, 15, MINT)
-        
+        if mode == "keyboard":
+            mode_display = "BÀN PHÍM (TỰ LÁI)"
+        elif is_ppo:
+            mode_display = "PPO-Clip (Nguyễn Hồng Thái)"
+        elif is_baseline:
+            mode_display = "Rule-based Baseline"
+        elif is_sarsa:
+            mode_display = "Semi-gradient SARSA"
+        elif is_double_q:
+            mode_display = "Double Q-learning"
+        elif is_mc:
+            mode_display = "On-policy Monte Carlo"
+        elif is_dqn:
+            mode_display = "DQN (PyTorch)"
+        else:
+            mode_display = "Q-Learning"
+
+        self.text(f"Chế độ: {mode_display}", 666, panel_y + 28, 15, MINT)
+
         action_vi = {
             "LANE_LEFT": "← Chuyển làn trái",
             "IDLE": "● Giữ làn & tốc độ",
@@ -306,13 +328,15 @@ class HighwayView:
         is_changing = sensors.get("changing", False)
         status_text = "Đang đổi làn..." if is_changing else ("Cảnh báo va chạm!" if ego_front_gap < 25 else "Đường thông thoáng")
         status_col = YELLOW if is_changing else (RED if ego_front_gap < 25 else MUTED)
-        self.text(f"Trạng thái: {status_text}", 965, panel_y + 48, 13, status_col)
+        self.text(f"Trạng thái: {status_text}", 980, panel_y + 28, 13, status_col)
+        if "2351170619" in str(agent_label):
+            self.text("MSV: 2351170619", 980, panel_y + 48, 13, MUTED)
 
         # ---------------------------------------------------------
         # 5. THANH ĐIỀU KHIỂN CHÍNH GỌN GÀNG (MAIN VIEW - CHỈ 4 NÚT)
         # ---------------------------------------------------------
         pause_label = "Space · Tiếp tục" if paused else "Space · Tạm dừng"
-        ai_short = "Baseline" if is_baseline else ("SARSA" if is_sarsa else ("Double Q" if is_double_q else ("MC" if is_mc else ("DQN" if is_dqn else "Q-Learn"))))
+        ai_short = "PPO" if is_ppo else ("Baseline" if is_baseline else ("SARSA" if is_sarsa else ("Double Q" if is_double_q else ("MC" if is_mc else ("DQN" if is_dqn else "Q-Learn")))))
         mode_btn_label = f"Tab · AI: {ai_short}" if mode == "agent" else "Tab · Lái: Phím"
 
         main_buttons = [
@@ -490,10 +514,11 @@ class HighwayView:
             sec5_y = modal_rect.y + 424
             self.text("6. CHẾ ĐỘ ĐIỀU KHIỂN & THUẬT TOÁN:", modal_rect.x + 28, sec5_y, 13, MINT)
             mode_opts = [
-                ("menu_mode_agent", "DQN (PyTorch)", modal_rect.x + 28, sec5_y + 22, 218, mode == "agent" and not is_sarsa and not is_baseline),
-                ("menu_mode_sarsa", "Semi-gradient SARSA", modal_rect.x + 254, sec5_y + 22, 218, mode == "agent" and is_sarsa),
-                ("menu_mode_baseline", "Baseline (Rule-based)", modal_rect.x + 480, sec5_y + 22, 218, mode == "agent" and is_baseline),
-                ("menu_mode_keyboard", "Bàn phím (Tự lái)", modal_rect.x + 706, sec5_y + 22, 218, mode == "keyboard"),
+                ("menu_mode_agent", "DQN (PyTorch)", modal_rect.x + 28, sec5_y + 22, 174, mode == "agent" and is_dqn),
+                ("menu_mode_ppo", "PPO-Clip (Thái)", modal_rect.x + 210, sec5_y + 22, 174, mode == "agent" and is_ppo),
+                ("menu_mode_sarsa", "SARSA (PyTorch)", modal_rect.x + 392, sec5_y + 22, 174, mode == "agent" and is_sarsa),
+                ("menu_mode_baseline", "Baseline (Luật)", modal_rect.x + 574, sec5_y + 22, 174, mode == "agent" and is_baseline),
+                ("menu_mode_keyboard", "Bàn phím (Tự lái)", modal_rect.x + 756, sec5_y + 22, 174, mode == "keyboard"),
             ]
             for btn_key, m_lbl, mx, my, mw, is_active in mode_opts:
                 m_rect = pygame.Rect(mx, my, mw, 38)
