@@ -1,5 +1,3 @@
-"""Kiểm thử Double Q-learning: khớp mã giả Sutton & Barto (2018) trang 136."""
-
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory

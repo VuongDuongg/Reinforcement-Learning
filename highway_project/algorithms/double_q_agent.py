@@ -1,50 +1,3 @@
-"""Double Q-learning với xấp xỉ hàm giá trị tuyến tính (NumPy).
-
-NGUỒN MÃ GIẢ
-------------
-Sutton & Barto (2018), "Reinforcement Learning: An Introduction", 2nd ed., MIT Press,
-Mục 6.7 "Maximization Bias and Double Learning", trang 136:
-"Double Q-learning, for estimating Q1 ≈ Q2 ≈ q*".
-Thuật toán gốc: H. van Hasselt (2010), "Double Q-learning", NIPS 23.
-
-Mã giả trong sách (đánh số để đối chiếu với code, dùng ký hiệu [MG x]):
-    [MG 1]  Algorithm parameters: step size α ∈ (0, 1], small ε > 0
-    [MG 2]  Initialize Q1(s, a) and Q2(s, a), for all s, a, such that Q(terminal, ·) = 0
-    [MG 3]  Loop for each episode:
-    [MG 4]      Initialize S
-    [MG 5]      Loop for each step of episode:
-    [MG 6]          Choose A from S using the policy ε-greedy in Q1 + Q2
-    [MG 7]          Take action A, observe R, S'
-    [MG 8]          With 0.5 probability:
-                        Q1(S,A) ← Q1(S,A) + α(R + γ Q2(S', argmax_a Q1(S',a)) − Q1(S,A))
-    [MG 9]          else:
-                        Q2(S,A) ← Q2(S,A) + α(R + γ Q1(S', argmax_a Q2(S',a)) − Q2(S,A))
-    [MG 10]         S ← S'
-    [MG 11]     until S is terminal
-File này chứa phần "bộ não" (Q1, Q2, chọn hành động, công thức cập nhật [MG 1, 2, 6, 8, 9]).
-Vòng lặp episode/bước [MG 3, 4, 5, 7, 10, 11] nằm trong training/train_double_q.py.
-
-VÌ SAO DOUBLE Q-LEARNING?
--------------------------
-Q-learning thường lấy target R + γ·max_a Q(S', a). Khi Q còn nhiễu (giao thông ngẫu nhiên,
-xe khác đổi làn bất chợt), phép max luôn "nhặt" giá trị bị ước lượng QUÁ CAO, gọi là
-maximization bias (sách, tr. 134-135). Với xe tự lái, điều này nghĩa là agent lạc quan quá mức
-về các hành động mạo hiểm như tăng tốc hay đổi làn sát xe khác.
-Double Q-learning tách việc CHỌN hành động tốt nhất (dùng Q1) khỏi việc ĐÁNH GIÁ nó (dùng Q2)
-và ngược lại, nên ước lượng không còn bị đẩy lên một cách có hệ thống.
-
-VÌ SAO XẤP XỈ TUYẾN TÍNH THAY CHO BẢNG?
---------------------------------------
-Trạng thái thật (khoảng cách, vận tốc, số làn 2-6...) là liên tục nên không thể lập bảng
-đầy đủ. Q-learning dạng bảng hiện có trong repo chỉ thăm được 153/648 ô và lái rất kém.
-Ở đây mỗi bảng Q được thay bằng một hàm tuyến tính:
-        Q_i(s, a) = W_i[a] · x(s)         (i = 1, 2;  W_i có kích thước 5 × d)
-trong đó x(s) ∈ R^d là vector đặc trưng (xem extract_features). Gradient theo W_i[a] chính
-là x(s), nên dòng cập nhật của bảng "Q(S,A) += α·δ" trở thành "W_i[A] += α·δ·x(S)", tức
-dạng semi-gradient (sách, mục 9.3 và 10.1). Ngoài ra mọi trạng thái giống nhau sẽ dùng
-chung trọng số, nên học được cả ở những trạng thái chưa từng gặp.
-"""
-
 from __future__ import annotations
 
 import json
@@ -120,26 +73,7 @@ class DoubleQLearningAgent:
     # ================================================================== LẤY THÔNG TIN MÔI TRƯỜNG
     @staticmethod
     def extract_features(info: dict) -> np.ndarray:
-        """Chuyển thông tin môi trường thành vector đặc trưng x(s) ∈ [0, 1]^22.
-
-        Cách lấy thông tin môi trường:
-        env.reset() và env.step(a) đều trả về `info` (dict). Trong đó info["sensors"] được tính
-        bởi LaneObstacleEnv._sensors() (environment/environment.py), mô phỏng radar quét 180 m
-        trước và sau xe theo TỪNG làn:
-            lane             : chỉ số làn hiện tại (0 = làn trái cùng)
-            lanes_count      : tổng số làn (2..6)
-            speed            : vận tốc xe ego (m/s)
-            changing         : True nếu xe đang đổi làn dở
-            front_gap[k]     : khoảng trống (m) tới xe/vật cản gần nhất PHÍA TRƯỚC ở làn k (180 = trống)
-            rear_gap[k]      : khoảng trống (m) tới xe gần nhất PHÍA SAU ở làn k
-            front_closing[k] : v_ego − v_xe_trước (m/s), > 0 nghĩa là đang lao tới gần
-            rear_closing[k]  : v_xe_sau − v_ego (m/s), > 0 nghĩa là xe sau đang đuổi tới
-        Xe hỏng (BrokenCar, vận tốc 0) cũng xuất hiện trong front_gap như một xe bình thường,
-        nên agent không được "biết trước" vị trí vật cản. Nó chỉ thấy khi vật cản vào tầm radar.
-
-        `observation` (ma trận Kinematics 10×5) không được dùng: thông tin theo làn của radar
-        gọn hơn và không phụ thuộc vào số làn, nên phù hợp với hàm tuyến tính.
-        """
+        """Lấy info["sensors"] từ env.reset()/env.step() → vector đặc trưng x(s)."""
         s = info["sensors"]
         lane = int(s["lane"])
         lanes_count = int(s.get("lanes_count", len(s["front_gap"])))

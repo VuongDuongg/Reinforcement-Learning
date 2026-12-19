@@ -1,14 +1,3 @@
-"""Huấn luyện Double Q-learning (xấp xỉ tuyến tính) cho xe tự lái né vật cản.
-
-Chạy (từ thư mục gốc repo, trong .venv-highway):
-    python -m highway_project.train_double_q                    # train + đánh giá
-    python -m highway_project.train_double_q --episodes 400     # train lâu hơn
-    python -m highway_project.train_double_q --evaluate-only    # chỉ đánh giá model đã lưu
-
-Vòng lặp bên dưới bám theo mã giả Sutton & Barto (2018) trang 136, đánh số [MG x]
-giống trong algorithms/double_q_agent.py.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -27,14 +16,7 @@ EVAL_SEEDS_START = 1_000_000  # cùng bộ seed đánh giá với DQN/SARSA đ�
 
 # ====================================================================== KỊCH BẢN TRAIN
 def training_config(rng: np.random.Generator, progress: float) -> dict:
-    """Cấu hình môi trường cho một episode, khó dần theo tiến độ train (curriculum).
-
-    Mọi khoá ở đây là khoá trong LaneObstacleEnv.default_config() (environment/environment.py)
-    và được nạp bằng env.unwrapped.configure(config) trước env.reset().
-      - giai đoạn 1 (0-30%)  : đường vắng, chỉ có xe hỏng → học kỹ năng né vật cản
-      - giai đoạn 2 (30-60%) : thêm 0-10 xe → học chọn làn an toàn
-      - giai đoạn 3 (60-100%): 0-20 xe, 2-5 làn, nhiều vật cản ngẫu nhiên → tổng quát hoá
-    """
+    """Cấu hình môi trường cho 1 episode, khó dần theo tiến độ train."""
     if progress < 0.3:
         lanes, traffic, n_obs = int(rng.integers(2, 4)), 0, int(rng.integers(1, 3))
     elif progress < 0.6:
@@ -53,10 +35,7 @@ def training_config(rng: np.random.Generator, progress: float) -> dict:
         "obstacle_spacing": 200.0,
         "random_obstacles": bool(rng.random() < 0.6),
         "route_length": route,
-        # Giới hạn thời gian ứng với tốc độ trung bình ~54 km/h: bò chậm sẽ bị hết giờ (−10).
-        # (Bản thử với route/10 cho agent học kiểu "chạy chậm cho an toàn", chỉ ~45 km/h.)
         "duration": route / 15.0,
-        # Định hình phần thưởng nhẹ khi train (khi đánh giá dùng phần thưởng mặc định):
         "speed_weight": 0.3,           # gấp đôi mặc định 0.15 → khuyến khích giữ tốc độ cao
         "danger_penalty": -0.5,        # phạt mạnh hơn khi bám quá sát / TTC < 2 s
         "lane_change_penalty": -0.05,  # hạn chế đổi làn liên tục vô ích
@@ -110,13 +89,7 @@ def evaluate(agent: DoubleQLearningAgent, *, traffic: int, seeds: list[int], con
 
 
 def validation_score(agent: DoubleQLearningAgent) -> tuple[float, float, float]:
-    """Điểm kiểm tra nhanh trên 6 kịch bản cố định (seed riêng, không trùng seed đánh giá).
-
-    Dùng để giữ lại bộ trọng số tốt nhất trong quá trình train: thành công +100,
-    va chạm −150, cộng thêm chút điểm tốc độ để không học kiểu "bò chậm cho an toàn".
-    Quãng đường và thời gian giữ ĐÚNG mặc định của môi trường (1000 m / 90 s) như lúc đánh giá.
-    Bản trước dùng 600 m / 60 s, dễ hơn nên chọn nhầm checkpoint chạy chậm.
-    """
+    """Điểm kiểm tra trên 6 kịch bản cố định, dùng để giữ trọng số tốt nhất."""
     cases = [(3, 0), (2, 6), (3, 12), (4, 12), (3, 20), (5, 20)]
     succ, crash, spd = [], [], []
     for i, (lanes, traffic) in enumerate(cases):
@@ -157,18 +130,11 @@ def train(agent: DoubleQLearningAgent, episodes: int, seed: int, alpha: float) -
                 a = agent.choose_action(x, agent.available(info))
 
                 # [MG 7] Take action A, observe R, S'
-                #   R  = phần thưởng do LaneObstacleEnv._rewards() tính (tốc độ, nguy hiểm,
-                #        đổi làn, va chạm −20, ra khỏi đường −10, về đích +10, hết giờ −10)
-                #   S' = lấy từ next_info["sensors"] → đặc trưng x(S')
-                #   terminated = va chạm / ra khỏi đường / về đích (trạng thái kết thúc thật)
-                #   truncated  = hết thời gian `duration` (bị cắt ngang, KHÔNG phải terminal)
                 obs, r, terminated, truncated, info = env.step(a)
                 total += r
                 x_next = agent.extract_features(info)
 
-                # [MG 8]/[MG 9] tung đồng xu 0.5 rồi cập nhật Q1 hoặc Q2 (nằm trong agent.learn).
-                # Nếu S' là terminal thì Q(S', ·) = 0 nên không bootstrap. Nếu chỉ hết giờ
-                # thì vẫn bootstrap bằng Q(S', ·), vì xe thật vẫn có thể chạy tiếp.
+                # [MG 8]/[MG 9] tung đồng xu, cập nhật Q1 hoặc Q2
                 deltas.append(abs(agent.learn(x, a, r, x_next, agent.available(info), terminated=terminated)))
 
                 # [MG 10] S ← S'
