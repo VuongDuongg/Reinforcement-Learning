@@ -53,15 +53,15 @@ Loop forever (for each episode):
 
 | Thành phần trong mã giả / lý thuyết | Hàm / Lớp trong mã nguồn | Vị trí |
 | --- | --- | --- |
-| Chính sách $\pi(a \mid s, \theta)$ | `PolicyNetwork` (`68 -> 128 -> 128 -> 5`, Softmax) | [reinforce_agent.py](file:///d:/hoc_tang_cuong/Reinforcement-Learning/highway_project/algorithms/reinforce_agent.py#L28-L69) |
-| Hàm Baseline $b(S_t) = V_\phi(S_t)$ | `ValueNetwork` | [reinforce_agent.py](file:///d:/hoc_tang_cuong/Reinforcement-Learning/highway_project/algorithms/reinforce_agent.py#L71-L94) |
-| Trích xuất đặc trưng $S_t$ (68 chiều) & che hành động | `ReinforceAgent.extract_state`, `available_actions`, `_masked_logits` | [reinforce_agent.py](file:///d:/hoc_tang_cuong/Reinforcement-Learning/highway_project/algorithms/reinforce_agent.py#L146-L170) |
-| Lấy mẫu $A_t \sim \pi(\cdot \mid S_t, \theta)$ / suy luận tất định | `ReinforceAgent.act` (`Categorical.sample()` / `argmax`) | [reinforce_agent.py](file:///d:/hoc_tang_cuong/Reinforcement-Learning/highway_project/algorithms/reinforce_agent.py#L171-L195) |
-| Lưu bước quỹ đạo $(S_t, A_t, R_{t+1})$ | `ReinforceAgent.observe` | [reinforce_agent.py](file:///d:/hoc_tang_cuong/Reinforcement-Learning/highway_project/algorithms/reinforce_agent.py#L197-L212) |
-| Tính ngược $G_t = R_{t+1} + \gamma G_{t+1}$ | `ReinforceAgent.compute_returns` | [reinforce_agent.py](file:///d:/hoc_tang_cuong/Reinforcement-Learning/highway_project/algorithms/reinforce_agent.py#L214-L222) |
-| Cập nhật $\phi$ và $\theta$ theo Policy Gradient | `ReinforceAgent.learn_batch` / `learn_episode` | [reinforce_agent.py](file:///d:/hoc_tang_cuong/Reinforcement-Learning/highway_project/algorithms/reinforce_agent.py#L230-L299) |
-| Khởi động chính sách (Behavior Cloning warm-start) | `warmup_policy_from_teacher` | [train_reinforce.py](file:///d:/hoc_tang_cuong/Reinforcement-Learning/highway_project/training/train_reinforce.py#L30-L127) |
-| Vòng lặp huấn luyện theo lộ trình độ khó (Curriculum) | `main` trong kịch bản huấn luyện | [train_reinforce.py](file:///d:/hoc_tang_cuong/Reinforcement-Learning/highway_project/training/train_reinforce.py#L175-L390) |
+| Chính sách $\pi(a \mid s, \theta)$ | `PolicyNetwork` (`68 -> 128 -> 128 -> 5`, Softmax) | [reinforce_agent.py](file:///d:/hoc_tang_cuong/Reinforcement-Learning/highway_project/algorithms/reinforce_agent.py#L56-L83) |
+| Hàm Baseline $b(S_t) = V_\phi(S_t)$ | `ValueNetwork` | [reinforce_agent.py](file:///d:/hoc_tang_cuong/Reinforcement-Learning/highway_project/algorithms/reinforce_agent.py#L85-L96) |
+| Trích xuất đặc trưng $S_t$ (68 chiều) & che hành động | `ReinforceAgent.extract_state`, `available_actions`, `_masked_logits` | [reinforce_agent.py](file:///d:/hoc_tang_cuong/Reinforcement-Learning/highway_project/algorithms/reinforce_agent.py#L151-L184) |
+| Lấy mẫu $A_t \sim \pi(\cdot \mid S_t, \theta)$ / suy luận tất định | `ReinforceAgent.act` (`Categorical.sample()` / `argmax`) | [reinforce_agent.py](file:///d:/hoc_tang_cuong/Reinforcement-Learning/highway_project/algorithms/reinforce_agent.py#L186-L209) |
+| Lưu bước quỹ đạo $(S_t, A_t, R_{t+1})$ | `ReinforceAgent.observe` | [reinforce_agent.py](file:///d:/hoc_tang_cuong/Reinforcement-Learning/highway_project/algorithms/reinforce_agent.py#L211-L227) |
+| Tính ngược $G_t = R_{t+1} + \gamma G_{t+1}$ | `ReinforceAgent.compute_returns` | [reinforce_agent.py](file:///d:/hoc_tang_cuong/Reinforcement-Learning/highway_project/algorithms/reinforce_agent.py#L229-L237) |
+| Cập nhật $\phi$ và $\theta$ theo Policy Gradient | `ReinforceAgent.learn_batch` / `_update_policy` / `learn_episode` | [reinforce_agent.py](file:///d:/hoc_tang_cuong/Reinforcement-Learning/highway_project/algorithms/reinforce_agent.py#L244-L328) |
+| Khởi động chính sách (Behavior Cloning warm-start) | `warmup_policy_from_teacher` | [train_reinforce.py](file:///d:/hoc_tang_cuong/Reinforcement-Learning/highway_project/training/train_reinforce.py#L42-L137) |
+| Vòng lặp huấn luyện theo lộ trình độ khó (Curriculum) | `run_one_episode` & `main` | [train_reinforce.py](file:///d:/hoc_tang_cuong/Reinforcement-Learning/highway_project/training/train_reinforce.py#L187-L370) |
 
 ---
 

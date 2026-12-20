@@ -1,1288 +1,1210 @@
 {
-  "algorithm": "double_dqn_pytorch",
+  "algorithm": "dqn_2013_pytorch",
   "model": "D:\\Hoc_Tang_Cuong\\highway_project\\models\\dqn_model.pth",
-  "training_steps": 22917,
-  "buffer_size": 22980,
+  "best_episode": 110,
+  "use_safety_shield": false,
+  "training_steps": 5518,
+  "buffer_size": 0,
   "training_history": [
     {
       "episode": 1,
-      "reward": 10.208223902122798,
-      "success": true,
+      "reward": -19.43841534410343,
+      "success": false,
       "traffic": 0,
       "epsilon": 0.8,
+      "mean_loss": 1.276333253979683,
+      "mean_q": -0.0281556136906147,
       "seed": 26417
     },
     {
       "episode": 2,
-      "reward": 0.8282319216410735,
+      "reward": -15.908110716848935,
       "success": false,
       "traffic": 0,
-      "epsilon": 0.7909661897063557,
+      "epsilon": 0.7879398576022597,
+      "mean_loss": 1.5373265693585079,
+      "mean_q": 0.2838868796825409,
       "seed": 639913
     },
     {
       "episode": 3,
-      "reward": 12.467569492304856,
+      "reward": 23.084898307794067,
       "success": true,
       "traffic": 0,
-      "epsilon": 0.7819780048023001,
+      "epsilon": 0.7759612029253414,
+      "mean_loss": 1.804197389971126,
+      "mean_q": 0.7954577207565308,
       "seed": 643451
     },
     {
       "episode": 4,
-      "reward": 12.481282115666614,
-      "success": true,
+      "reward": -18.772495312809134,
+      "success": false,
       "traffic": 0,
-      "epsilon": 0.7730355032622994,
+      "epsilon": 0.7640641747927119,
+      "mean_loss": 1.2382236166219962,
+      "mean_q": 1.3124911785125732,
       "seed": 354917
     },
     {
       "episode": 5,
-      "reward": -19.990918258433975,
+      "reward": -24.409617743626733,
       "success": false,
       "traffic": 0,
-      "epsilon": 0.7641387435056461,
+      "epsilon": 0.7522489134590616,
+      "mean_loss": 1.6899276743531226,
+      "mean_q": 3.0248565673828125,
       "seed": 721208
     },
     {
       "episode": 6,
-      "reward": 12.494473329685716,
+      "reward": 23.052526943030585,
       "success": true,
       "traffic": 0,
-      "epsilon": 0.7552877844027563,
+      "epsilon": 0.7405155606375912,
+      "mean_loss": 1.5310547224944457,
+      "mean_q": 4.361983299255371,
       "seed": 177353
     },
     {
       "episode": 7,
-      "reward": 12.480407316159418,
+      "reward": 23.088891440448393,
       "success": true,
       "traffic": 0,
-      "epsilon": 0.7464826852815982,
+      "epsilon": 0.728864259528061,
+      "mean_loss": 0.9500681095217404,
+      "mean_q": 5.027101993560791,
       "seed": 165673
     },
     {
       "episode": 8,
-      "reward": -3.377507136958569,
-      "success": false,
+      "reward": 15.843503631796418,
+      "success": true,
       "traffic": 0,
-      "epsilon": 0.7377235059342541,
+      "epsilon": 0.7172951548456341,
+      "mean_loss": 1.5728459313440208,
+      "mean_q": 5.383330345153809,
       "seed": 966962
     },
     {
       "episode": 9,
-      "reward": 12.513805018436727,
+      "reward": 20.846473130134203,
       "success": true,
       "traffic": 0,
-      "epsilon": 0.7290103066236201,
+      "epsilon": 0.7058083928505363,
+      "mean_loss": 1.3645997197815665,
+      "mean_q": 6.867127418518066,
       "seed": 604174
     },
     {
       "episode": 10,
-      "reward": 12.500032744888351,
+      "reward": 21.2647490134252,
       "success": true,
       "traffic": 0,
-      "epsilon": 0.7203431480902487,
+      "epsilon": 0.6944041213785734,
+      "mean_loss": 1.2224908948916455,
+      "mean_q": 7.298707008361816,
       "seed": 752732
     },
     {
       "episode": 11,
-      "reward": -20.0513710224989,
+      "reward": -15.409868566847493,
       "success": false,
       "traffic": 0,
-      "epsilon": 0.7117220915593351,
+      "epsilon": 0.683082489872529,
+      "mean_loss": 1.2233994146261145,
+      "mean_q": 7.060032844543457,
       "seed": 656086
     },
     {
       "episode": 12,
-      "reward": 12.478501284777266,
+      "reward": 21.525465241735304,
       "success": true,
       "traffic": 0,
-      "epsilon": 0.7031471987478541,
+      "epsilon": 0.6718436494144828,
+      "mean_loss": 1.9199684000220791,
+      "mean_q": 7.600579738616943,
       "seed": 448380
     },
     {
       "episode": 13,
-      "reward": 12.517891381040469,
+      "reward": 22.68009143997866,
       "success": true,
       "traffic": 0,
-      "epsilon": 0.6946185318718521,
+      "epsilon": 0.6606877527590828,
+      "mean_loss": 2.047968700144659,
+      "mean_q": 7.8170294761657715,
       "seed": 146127
     },
     {
       "episode": 14,
-      "reward": -1.0323715851392574,
-      "success": false,
+      "reward": 20.18297054948549,
+      "success": true,
       "traffic": 0,
-      "epsilon": 0.6861361536538941,
+      "epsilon": 0.6496149543678077,
+      "mean_loss": 1.256500023372826,
+      "mean_q": 7.191764831542969,
       "seed": 226333
     },
     {
       "episode": 15,
-      "reward": 12.475039471652979,
+      "reward": 21.119425529274757,
       "success": true,
       "traffic": 0,
-      "epsilon": 0.6777001273306776,
+      "epsilon": 0.6386254104442626,
+      "mean_loss": 1.501046632046974,
+      "mean_q": 7.237578392028809,
       "seed": 270785
     },
     {
       "episode": 16,
-      "reward": 9.925350199749698,
-      "success": true,
+      "reward": -18.859171540679863,
+      "success": false,
       "traffic": 0,
-      "epsilon": 0.6693105166608109,
+      "epsilon": 0.6277192789705425,
+      "mean_loss": 2.0324754860690413,
+      "mean_q": 5.948750972747803,
       "seed": 663180
     },
     {
       "episode": 17,
-      "reward": 10.206556075352468,
+      "reward": 13.784622176083142,
       "success": true,
       "traffic": 0,
-      "epsilon": 0.6609673859327652,
+      "epsilon": 0.6168967197447139,
+      "mean_loss": 2.03479724444206,
+      "mean_q": 6.976746559143066,
       "seed": 990701
     },
     {
       "episode": 18,
-      "reward": 12.483201463962004,
+      "reward": 23.102251111101253,
       "success": true,
       "traffic": 0,
-      "epsilon": 0.6526707999730039,
+      "epsilon": 0.6061578944194551,
+      "mean_loss": 2.170350879659517,
+      "mean_q": 8.255346298217773,
       "seed": 365180
     },
     {
       "episode": 19,
-      "reward": 12.46526306547629,
+      "reward": 22.993163245631095,
       "success": true,
       "traffic": 0,
-      "epsilon": 0.6444208241542947,
+      "epsilon": 0.5955029665419036,
+      "mean_loss": 1.2298849321117526,
+      "mean_q": 8.080399513244629,
       "seed": 326566
     },
     {
       "episode": 20,
-      "reward": 10.233782956918654,
+      "reward": 20.741537996245437,
       "success": true,
       "traffic": 0,
-      "epsilon": 0.6362175244042094,
+      "epsilon": 0.5849321015947624,
+      "mean_loss": 1.1387157320875574,
+      "mean_q": 7.798056125640869,
       "seed": 435313
     },
     {
       "episode": 21,
-      "reward": 12.494598054784198,
-      "success": true,
+      "reward": -17.950433599475865,
+      "success": false,
       "traffic": 0,
-      "epsilon": 0.6280609672138182,
+      "epsilon": 0.574445467038715,
+      "mean_loss": 0.6892322129052546,
+      "mean_q": 8.267793655395508,
       "seed": 935244
     },
     {
       "episode": 22,
-      "reward": 12.457618789349745,
+      "reward": 22.97486406265485,
       "success": true,
       "traffic": 0,
-      "epsilon": 0.6199512196465826,
+      "epsilon": 0.5640432323562085,
+      "mean_loss": 0.8407911849453261,
+      "mean_q": 8.330320358276367,
       "seed": 874624
     },
     {
       "episode": 23,
-      "reward": 10.38435091788477,
+      "reward": 20.310445819238694,
       "success": true,
       "traffic": 0,
-      "epsilon": 0.6118883493474551,
+      "epsilon": 0.5537255690966567,
+      "mean_loss": 0.8437580299457605,
+      "mean_q": 7.710371971130371,
       "seed": 206695
     },
     {
       "episode": 24,
-      "reward": -19.97539677600558,
+      "reward": -15.333415567123428,
       "success": false,
       "traffic": 0,
-      "epsilon": 0.6038724245521893,
+      "epsilon": 0.5434926509231331,
+      "mean_loss": 0.7265015113497933,
+      "mean_q": 8.633265495300293,
       "seed": 345100
     },
     {
       "episode": 25,
-      "reward": 12.50000326241057,
+      "reward": 22.984981070570015,
       "success": true,
       "traffic": 0,
-      "epsilon": 0.59590351409687,
+      "epsilon": 0.5333446536606109,
+      "mean_loss": 1.3272206892682747,
+      "mean_q": 8.714818000793457,
       "seed": 595057
     },
     {
       "episode": 26,
-      "reward": -19.247509729912075,
+      "reward": -14.113785432894693,
       "success": false,
       "traffic": 0,
-      "epsilon": 0.587981687427668,
+      "epsilon": 0.5232817553458214,
+      "mean_loss": 1.2629746090344809,
+      "mean_q": 7.39495325088501,
       "seed": 432762
     },
     {
       "episode": 27,
-      "reward": 12.480357162645223,
-      "success": true,
+      "reward": -16.322700185136213,
+      "success": false,
       "traffic": 0,
-      "epsilon": 0.5801070146108265,
+      "epsilon": 0.5133041362788053,
+      "mean_loss": 1.1688978710565074,
+      "mean_q": 8.15621280670166,
       "seed": 408366
     },
     {
       "episode": 28,
-      "reward": 12.508527666544763,
+      "reward": 23.003390210271558,
       "success": true,
       "traffic": 0,
-      "epsilon": 0.5722795663428877,
+      "epsilon": 0.5034119790762269,
+      "mean_loss": 1.9559918599168085,
+      "mean_q": 8.507234573364258,
       "seed": 695994
     },
     {
       "episode": 29,
-      "reward": -19.71462996553084,
+      "reward": -17.809594195330547,
       "success": false,
       "traffic": 0,
-      "epsilon": 0.564499413961167,
+      "epsilon": 0.4936054687265372,
+      "mean_loss": 3.077720351575408,
+      "mean_q": 6.204665184020996,
       "seed": 105724
     },
     {
       "episode": 30,
-      "reward": 12.491820011467466,
+      "reward": 20.46953280428413,
       "success": true,
       "traffic": 0,
-      "epsilon": 0.5567666294544812,
+      "epsilon": 0.483884792647068,
+      "mean_loss": 1.442292744968215,
+      "mean_q": 8.561302185058594,
       "seed": 700840
     },
     {
       "episode": 31,
-      "reward": 12.484681287788085,
+      "reward": 22.99910415435351,
       "success": true,
-      "traffic": 0,
-      "epsilon": 0.5490812854741407,
-      "seed": 472761
+      "traffic": 6,
+      "epsilon": 0.4742501407431472,
+      "mean_loss": 1.3936212261739587,
+      "mean_q": 8.519079208374023,
+      "seed": 493110
     },
     {
       "episode": 32,
-      "reward": -21.24227584543285,
-      "success": false,
-      "traffic": 0,
-      "epsilon": 0.5414434553452138,
-      "seed": 580028
+      "reward": 23.035638970533306,
+      "success": true,
+      "traffic": 6,
+      "epsilon": 0.4647017054693297,
+      "mean_loss": 1.393420369917294,
+      "mean_q": 9.248835563659668,
+      "seed": 188906
     },
     {
       "episode": 33,
-      "reward": -18.926047119507437,
+      "reward": -19.719162277381926,
       "success": false,
-      "traffic": 0,
-      "epsilon": 0.5338532130780708,
-      "seed": 972641
-    },
-    {
-      "episode": 34,
-      "reward": 10.540911716977101,
-      "success": true,
-      "traffic": 0,
-      "epsilon": 0.5263106333802188,
+      "traffic": 12,
+      "epsilon": 0.45523968189284675,
+      "mean_loss": 1.6729181528483565,
+      "mean_q": 8.174474716186523,
       "seed": 548483
     },
     {
-      "episode": 35,
-      "reward": 10.98312980408048,
+      "episode": 34,
+      "reward": 20.619953236180745,
       "success": true,
       "traffic": 0,
-      "epsilon": 0.5188157916684363,
-      "seed": 358750
+      "epsilon": 0.4458642677593764,
+      "mean_loss": 1.9414787678797911,
+      "mean_q": 8.141032218933105,
+      "seed": 372144
+    },
+    {
+      "episode": 35,
+      "reward": 16.564785450953003,
+      "success": true,
+      "traffic": 6,
+      "epsilon": 0.43657566356125266,
+      "mean_loss": 1.9986293944202258,
+      "mean_q": 8.181053161621094,
+      "seed": 494829
     },
     {
       "episode": 36,
-      "reward": 10.373510177681647,
-      "success": true,
+      "reward": -14.85233699999947,
+      "success": false,
       "traffic": 0,
-      "epsilon": 0.511368764081217,
-      "seed": 420193
-    },
-    {
-      "episode": 37,
-      "reward": 12.485740780052447,
-      "success": true,
-      "traffic": 0,
-      "epsilon": 0.5039696274915334,
-      "seed": 33987
-    },
-    {
-      "episode": 38,
-      "reward": 10.249265854594917,
-      "success": true,
-      "traffic": 0,
-      "epsilon": 0.49661845951993266,
+      "epsilon": 0.42737407260822835,
+      "mean_loss": 0.4678734865660469,
+      "mean_q": 7.4245147705078125,
       "seed": 675639
     },
     {
-      "episode": 39,
-      "reward": 12.48556997261466,
-      "success": true,
+      "episode": 37,
+      "reward": -18.38118874446726,
+      "success": false,
+      "traffic": 12,
+      "epsilon": 0.4182597011009239,
+      "mean_loss": 1.9826239945465012,
+      "mean_q": 7.718613624572754,
+      "seed": 416270
+    },
+    {
+      "episode": 38,
+      "reward": -16.056918117380867,
+      "success": false,
       "traffic": 0,
-      "epsilon": 0.48931533854797327,
-      "seed": 797115
+      "epsilon": 0.409232758207092,
+      "mean_loss": 2.441609898970152,
+      "mean_q": 6.3761701583862305,
+      "seed": 794031
+    },
+    {
+      "episode": 39,
+      "reward": 23.006488219635912,
+      "success": true,
+      "traffic": 12,
+      "epsilon": 0.4002934561408464,
+      "mean_loss": 2.8924123937050337,
+      "mean_q": 9.172486305236816,
+      "seed": 326544
     },
     {
       "episode": 40,
-      "reward": 12.492158080355871,
+      "reward": 22.97073151290477,
       "success": true,
-      "traffic": 0,
-      "epsilon": 0.48206034373201734,
-      "seed": 1802
+      "traffic": 3,
+      "epsilon": 0.3914420102450052,
+      "mean_loss": 1.6522634254023432,
+      "mean_q": 7.183384895324707,
+      "seed": 93445
     },
     {
       "episode": 41,
-      "reward": 12.482673459320614,
-      "success": true,
-      "traffic": 12,
-      "epsilon": 0.47485355501738846,
-      "seed": 519384
+      "reward": -18.661430058454187,
+      "success": false,
+      "traffic": 3,
+      "epsilon": 0.38267863907671185,
+      "mean_loss": 0.17337821741752765,
+      "mean_q": 5.870815277099609,
+      "seed": 989736
     },
     {
       "episode": 42,
-      "reward": 7.529950382345824,
-      "success": true,
-      "traffic": 12,
-      "epsilon": 0.4676950531529098,
-      "seed": 499955
+      "reward": -14.917067129301243,
+      "success": false,
+      "traffic": 3,
+      "epsilon": 0.3740035644965075,
+      "mean_loss": 1.5000075798481702,
+      "mean_q": 7.5830078125,
+      "seed": 358231
     },
     {
       "episode": 43,
-      "reward": 12.475185303961416,
+      "reward": 23.0771866441017,
       "success": true,
-      "traffic": 3,
-      "epsilon": 0.46058491970583443,
-      "seed": 904704
+      "traffic": 6,
+      "epsilon": 0.36541701176103913,
+      "mean_loss": 1.839113553520292,
+      "mean_q": 9.3948974609375,
+      "seed": 314238
     },
     {
       "episode": 44,
-      "reward": -20.52636592963019,
+      "reward": -14.816996854077768,
       "success": false,
       "traffic": 6,
-      "epsilon": 0.4535232370771832,
-      "seed": 58735
+      "epsilon": 0.3569192096196023,
+      "mean_loss": 1.837403169904764,
+      "mean_q": 6.856229305267334,
+      "seed": 416570
     },
     {
       "episode": 45,
-      "reward": 12.464991986213434,
-      "success": true,
-      "traffic": 12,
-      "epsilon": 0.44651008851750396,
-      "seed": 730064
+      "reward": -22.120778231262708,
+      "success": false,
+      "traffic": 6,
+      "epsilon": 0.34851039041472653,
+      "mean_loss": 0.901260456570038,
+      "mean_q": 6.368297576904297,
+      "seed": 958464
     },
     {
       "episode": 46,
-      "reward": -3.289851062606656,
+      "reward": -25.880164341973163,
       "success": false,
-      "traffic": 6,
-      "epsilon": 0.4395455581430683,
-      "seed": 567049
+      "traffic": 12,
+      "epsilon": 0.3401907901870321,
+      "mean_loss": 2.1040938832270712,
+      "mean_q": 6.618224143981934,
+      "seed": 620935
     },
     {
       "episode": 47,
-      "reward": -18.743425333738337,
+      "reward": -18.96451298654525,
       "success": false,
-      "traffic": 3,
-      "epsilon": 0.43262973095252033,
-      "seed": 774212
+      "traffic": 0,
+      "epsilon": 0.33196064878459625,
+      "mean_loss": 3.31401209326254,
+      "mean_q": 5.097760200500488,
+      "seed": 947062
     },
     {
       "episode": 48,
-      "reward": 10.396822819757896,
+      "reward": 22.00190245806074,
       "success": true,
-      "traffic": 12,
-      "epsilon": 0.4257626928439968,
-      "seed": 888395
+      "traffic": 0,
+      "epsilon": 0.3238202099770889,
+      "mean_loss": 2.0128431830003306,
+      "mean_q": 8.405411720275879,
+      "seed": 297709
     },
     {
       "episode": 49,
-      "reward": 12.484535050581751,
+      "reward": 23.03751396092013,
       "success": true,
-      "traffic": 3,
-      "epsilon": 0.41894453063273335,
-      "seed": 160274
+      "traffic": 0,
+      "epsilon": 0.3157697215749537,
+      "mean_loss": 3.1484373519448816,
+      "mean_q": 7.558245658874512,
+      "seed": 671825
     },
     {
       "episode": 50,
-      "reward": -26.850826791927147,
+      "reward": -17.432279714483116,
       "success": false,
-      "traffic": 3,
-      "epsilon": 0.4121753320691771,
-      "seed": 23632
+      "traffic": 0,
+      "epsilon": 0.30780943555393186,
+      "mean_loss": 0.8690741839153426,
+      "mean_q": 4.919554710388184,
+      "seed": 92888
     },
     {
       "episode": 51,
-      "reward": -19.842535639913738,
+      "reward": -15.989157203640115,
       "success": false,
       "traffic": 12,
-      "epsilon": 0.4054551858576246,
-      "seed": 281613
+      "epsilon": 0.29993960818524673,
+      "mean_loss": 1.9584417040977213,
+      "mean_q": 8.54564094543457,
+      "seed": 604315
     },
     {
       "episode": 52,
-      "reward": -21.342863843226596,
-      "success": false,
-      "traffic": 3,
-      "epsilon": 0.39878418167540397,
-      "seed": 487363
+      "reward": 23.01750680152221,
+      "success": true,
+      "traffic": 6,
+      "epsilon": 0.29216050017179285,
+      "mean_loss": 1.7363610216507726,
+      "mean_q": 8.647302627563477,
+      "seed": 601382
     },
     {
       "episode": 53,
-      "reward": -19.603841005767364,
+      "reward": -13.80911769186252,
       "success": false,
       "traffic": 6,
-      "epsilon": 0.3921624101926248,
-      "seed": 12857
+      "epsilon": 0.28447237679069726,
+      "mean_loss": 0.7405035251285881,
+      "mean_q": 7.147011756896973,
+      "seed": 890459
     },
     {
       "episode": 54,
-      "reward": 12.497869819553113,
+      "reward": 11.050616590707696,
       "success": true,
-      "traffic": 12,
-      "epsilon": 0.38558996309251514,
-      "seed": 491483
+      "traffic": 0,
+      "epsilon": 0.276875508042651,
+      "mean_loss": 1.4573849012978888,
+      "mean_q": 9.63499641418457,
+      "seed": 188257
     },
     {
       "episode": 55,
-      "reward": 10.264587229705763,
+      "reward": 22.997364223261535,
       "success": true,
-      "traffic": 6,
-      "epsilon": 0.37906693309237116,
-      "seed": 564023
+      "traffic": 0,
+      "epsilon": 0.26937016880843895,
+      "mean_loss": 2.581029581400205,
+      "mean_q": 9.15750789642334,
+      "seed": 787726
     },
     {
       "episode": 56,
-      "reward": 10.217486443432142,
+      "reward": 21.389959959928028,
       "success": true,
-      "traffic": 3,
-      "epsilon": 0.37259341396514234,
-      "seed": 918396
+      "traffic": 0,
+      "epsilon": 0.26195663901313004,
+      "mean_loss": 2.6681982083689597,
+      "mean_q": 6.705533027648926,
+      "seed": 659607
     },
     {
       "episode": 57,
-      "reward": 12.503067524649893,
+      "reward": 14.57431547427445,
       "success": true,
-      "traffic": 3,
-      "epsilon": 0.36616950056167874,
-      "seed": 942120
+      "traffic": 12,
+      "epsilon": 0.25463520379842847,
+      "mean_loss": 1.4462945031077423,
+      "mean_q": 9.24928092956543,
+      "seed": 917263
     },
     {
       "episode": 58,
-      "reward": 12.516477304389717,
-      "success": true,
-      "traffic": 6,
-      "epsilon": 0.35979528883366635,
-      "seed": 639026
+      "reward": -16.792427771232227,
+      "success": false,
+      "traffic": 12,
+      "epsilon": 0.2474061537037248,
+      "mean_loss": 2.151733042175571,
+      "mean_q": 8.024450302124023,
+      "seed": 599315
     },
     {
       "episode": 59,
-      "reward": -18.802270618730816,
-      "success": false,
+      "reward": 22.124959803908716,
+      "success": true,
       "traffic": 3,
-      "epsilon": 0.3534708758572799,
-      "seed": 546060
+      "epsilon": 0.24026978485643583,
+      "mean_loss": 1.5857097668059428,
+      "mean_q": 7.566847324371338,
+      "seed": 134761
     },
     {
       "episode": 60,
-      "reward": 12.493318604621312,
-      "success": true,
-      "traffic": 12,
-      "epsilon": 0.34719635985758146,
-      "seed": 233263
+      "reward": -15.961744494796154,
+      "success": false,
+      "traffic": 0,
+      "epsilon": 0.23322639917226537,
+      "mean_loss": 3.3166714749084067,
+      "mean_q": 6.217254161834717,
+      "seed": 402833
     },
     {
       "episode": 61,
-      "reward": -20.984102265137427,
+      "reward": -13.300729301811938,
       "success": false,
-      "traffic": 12,
-      "epsilon": 0.34097184023369737,
-      "seed": 814243
+      "traffic": 3,
+      "epsilon": 0.22627630456607842,
+      "mean_loss": 2.676002554129809,
+      "mean_q": 5.349637508392334,
+      "seed": 67714
     },
     {
       "episode": 62,
-      "reward": -19.11442650623007,
-      "success": false,
-      "traffic": 12,
-      "epsilon": 0.33479741758480547,
-      "seed": 615508
+      "reward": 20.957994506761718,
+      "success": true,
+      "traffic": 6,
+      "epsilon": 0.21941981517413886,
+      "mean_loss": 2.671224094255537,
+      "mean_q": 7.4454450607299805,
+      "seed": 857078
     },
     {
       "episode": 63,
-      "reward": -19.537669648437983,
+      "reward": -23.7972506954019,
       "success": false,
-      "traffic": 3,
-      "epsilon": 0.3286731937369674,
-      "seed": 766036
+      "traffic": 12,
+      "epsilon": 0.21265725158852697,
+      "mean_loss": 2.374740641670568,
+      "mean_q": 6.960141181945801,
+      "seed": 321337
     },
     {
       "episode": 64,
-      "reward": 9.348412778734309,
-      "success": true,
-      "traffic": 3,
-      "epsilon": 0.3225992717708428,
-      "seed": 606814
+      "reward": -16.619981561990855,
+      "success": false,
+      "traffic": 6,
+      "epsilon": 0.20598894110463084,
+      "mean_loss": 2.4784821329845323,
+      "mean_q": 6.638339042663574,
+      "seed": 338152
     },
     {
       "episode": 65,
-      "reward": -19.364191033037212,
+      "reward": -17.83037584502358,
       "success": false,
-      "traffic": 6,
-      "epsilon": 0.31657575605032345,
-      "seed": 628347
+      "traffic": 12,
+      "epsilon": 0.1994152179826822,
+      "mean_loss": 3.731300570225964,
+      "mean_q": 5.59798526763916,
+      "seed": 128344
     },
     {
       "episode": 66,
-      "reward": -20.680789438808635,
+      "reward": -19.334979570379122,
       "success": false,
       "traffic": 3,
-      "epsilon": 0.3106027522521282,
-      "seed": 655796
+      "epsilon": 0.19293642372440534,
+      "mean_loss": 1.6186671750620008,
+      "mean_q": 5.699980735778809,
+      "seed": 32718
     },
     {
       "episode": 67,
-      "reward": -20.39623957941032,
+      "reward": -22.520726229525007,
       "success": false,
-      "traffic": 6,
-      "epsilon": 0.3046803673964009,
-      "seed": 668592
+      "traffic": 12,
+      "epsilon": 0.18655290736594365,
+      "mean_loss": 2.275692716415506,
+      "mean_q": 5.950625896453857,
+      "seed": 554769
     },
     {
       "episode": 68,
-      "reward": -21.940884989983534,
+      "reward": -23.144825761831765,
       "success": false,
-      "traffic": 6,
-      "epsilon": 0.29880870987835684,
-      "seed": 279991
+      "traffic": 12,
+      "epsilon": 0.18026502578834674,
+      "mean_loss": 1.9521633139811456,
+      "mean_q": 5.686424255371094,
+      "seed": 516082
     },
     {
       "episode": 69,
-      "reward": 12.482710782016111,
-      "success": true,
-      "traffic": 6,
-      "epsilon": 0.29298788950102567,
-      "seed": 83909
+      "reward": -26.780370373051657,
+      "success": false,
+      "traffic": 12,
+      "epsilon": 0.17407314404702365,
+      "mean_loss": 2.6335623316466807,
+      "mean_q": 5.861544132232666,
+      "seed": 881186
     },
     {
       "episode": 70,
-      "reward": 12.494207101093913,
-      "success": true,
-      "traffic": 6,
-      "epsilon": 0.2872180175091401,
-      "seed": 231698
+      "reward": -16.47833500697637,
+      "success": false,
+      "traffic": 12,
+      "epsilon": 0.1679776357217155,
+      "mean_loss": 1.711007728981666,
+      "mean_q": 7.176297187805176,
+      "seed": 318678
     },
     {
       "episode": 71,
-      "reward": 11.896508189193495,
-      "success": true,
-      "traffic": 12,
-      "epsilon": 0.28149920662422523,
-      "seed": 659569
+      "reward": -21.815935816806086,
+      "success": false,
+      "traffic": 0,
+      "epsilon": 0.16197888328869675,
+      "mean_loss": 2.3206187163059617,
+      "mean_q": 4.087536811828613,
+      "seed": 117849
     },
     {
       "episode": 72,
-      "reward": 12.50270020977171,
+      "reward": 20.84611060243364,
       "success": true,
-      "traffic": 12,
-      "epsilon": 0.2758315710809432,
-      "seed": 355061
+      "traffic": 3,
+      "epsilon": 0.15607727851709519,
+      "mean_loss": 3.0473915368139024,
+      "mean_q": 8.578588485717773,
+      "seed": 819654
     },
     {
       "episode": 73,
-      "reward": 12.515828063936162,
-      "success": true,
-      "traffic": 12,
-      "epsilon": 0.27021522666475406,
-      "seed": 313666
+      "reward": -13.443914413847688,
+      "success": false,
+      "traffic": 3,
+      "epsilon": 0.15027322289142653,
+      "mean_loss": 2.716141669517931,
+      "mean_q": 3.650742292404175,
+      "seed": 558297
     },
     {
       "episode": 74,
-      "reward": -18.855812783716924,
-      "success": false,
-      "traffic": 6,
-      "epsilon": 0.26465029075095575,
-      "seed": 663183
+      "reward": 3.8714334130233565,
+      "success": true,
+      "traffic": 12,
+      "epsilon": 0.1445671280626659,
+      "mean_loss": 2.9531761798262597,
+      "mean_q": 5.99793815612793,
+      "seed": 698915
     },
     {
       "episode": 75,
-      "reward": 10.384445413633824,
-      "success": true,
+      "reward": -19.103135305388758,
+      "success": false,
       "traffic": 3,
-      "epsilon": 0.2591368823451701,
-      "seed": 473004
+      "epsilon": 0.13895941633044212,
+      "mean_loss": 0.1155740092198054,
+      "mean_q": 5.395493507385254,
+      "seed": 889498
     },
     {
       "episode": 76,
-      "reward": 12.512145225319408,
+      "reward": 23.105933267828657,
       "success": true,
       "traffic": 3,
-      "epsilon": 0.25367512212534593,
-      "seed": 958480
+      "epsilon": 0.13345052115923392,
+      "mean_loss": 2.701130554378033,
+      "mean_q": 8.08633804321289,
+      "seed": 650166
     },
     {
       "episode": 77,
-      "reward": -20.01906530238219,
+      "reward": -18.597825410788246,
       "success": false,
-      "traffic": 6,
-      "epsilon": 0.248265132485355,
-      "seed": 745034
+      "traffic": 12,
+      "epsilon": 0.12804088773178832,
+      "mean_loss": 1.9662039703172114,
+      "mean_q": 3.097076892852783,
+      "seed": 842227
     },
     {
       "episode": 78,
-      "reward": 12.514601735301387,
-      "success": true,
-      "traffic": 3,
-      "epsilon": 0.24290703758026116,
-      "seed": 215790
+      "reward": -28.421748407965623,
+      "success": false,
+      "traffic": 6,
+      "epsilon": 0.12273097354336382,
+      "mean_loss": 1.2604616892124925,
+      "mean_q": 4.555779457092285,
+      "seed": 688794
     },
     {
       "episode": 79,
-      "reward": -20.498196347985907,
-      "success": false,
-      "traffic": 12,
-      "epsilon": 0.23760096337334735,
-      "seed": 717394
+      "reward": 21.491538194591925,
+      "success": true,
+      "traffic": 6,
+      "epsilon": 0.11752124904084647,
+      "mean_loss": 1.3228779545455587,
+      "mean_q": 8.539775848388672,
+      "seed": 409361
     },
     {
       "episode": 80,
-      "reward": -20.125309494288935,
+      "reward": -14.045705233567443,
       "success": false,
-      "traffic": 12,
-      "epsilon": 0.23234703768499207,
-      "seed": 343785
+      "traffic": 0,
+      "epsilon": 0.11241219831129251,
+      "mean_loss": 1.8359606967818352,
+      "mean_q": 4.419549942016602,
+      "seed": 353048
     },
     {
       "episode": 81,
-      "reward": 12.50298561491375,
-      "success": true,
-      "traffic": 6,
-      "epsilon": 0.2271453902434909,
-      "seed": 604400
+      "reward": -19.528570819680752,
+      "success": false,
+      "traffic": 0,
+      "epsilon": 0.10740431982504138,
+      "mean_loss": 2.3385787311708555,
+      "mean_q": 5.600385665893555,
+      "seed": 216523
     },
     {
       "episode": 82,
-      "reward": -20.223180210647104,
-      "success": false,
-      "traffic": 3,
-      "epsilon": 0.2219961527379271,
-      "seed": 101685
+      "reward": 23.0101431139987,
+      "success": true,
+      "traffic": 6,
+      "epsilon": 0.10249812723921975,
+      "mean_loss": 1.7071238197034821,
+      "mean_q": 7.74752950668335,
+      "seed": 367679
     },
     {
       "episode": 83,
-      "reward": 12.53380876084385,
-      "success": true,
-      "traffic": 6,
-      "epsilon": 0.2168994588732004,
-      "seed": 963484
+      "reward": -20.997450220012524,
+      "success": false,
+      "traffic": 12,
+      "epsilon": 0.09769415026824631,
+      "mean_loss": 2.2667561477671065,
+      "mean_q": 6.50791072845459,
+      "seed": 267198
     },
     {
       "episode": 84,
-      "reward": 12.547615474531359,
-      "success": true,
+      "reward": -16.27665576472277,
+      "success": false,
       "traffic": 3,
-      "epsilon": 0.21185544442733076,
-      "seed": 113637
+      "epsilon": 0.09299293562886912,
+      "mean_loss": 2.5507254476618506,
+      "mean_q": 6.7262139320373535,
+      "seed": 318782
     },
     {
       "episode": 85,
-      "reward": -19.44298982891344,
-      "success": false,
-      "traffic": 6,
-      "epsilon": 0.2068642473111636,
-      "seed": 100980
+      "reward": 20.927854297032624,
+      "success": true,
+      "traffic": 3,
+      "epsilon": 0.08839504806834182,
+      "mean_loss": 2.1480291597545147,
+      "mean_q": 8.905672073364258,
+      "seed": 238744
     },
     {
       "episode": 86,
-      "reward": 12.571721868847408,
+      "reward": 20.769998923781166,
       "success": true,
-      "traffic": 3,
-      "epsilon": 0.20192600763060833,
-      "seed": 914456
+      "traffic": 0,
+      "epsilon": 0.08390107148561236,
+      "mean_loss": 2.8382034739326745,
+      "mean_q": 7.86190128326416,
+      "seed": 127656
     },
     {
       "episode": 87,
-      "reward": 12.520839792644573,
-      "success": true,
+      "reward": -17.323817237014822,
+      "success": false,
       "traffic": 3,
-      "epsilon": 0.19704086775155524,
-      "seed": 585889
+      "epsilon": 0.07951161015689039,
+      "mean_loss": 1.8890615617235502,
+      "mean_q": 5.196351051330566,
+      "seed": 422946
     },
     {
       "episode": 88,
-      "reward": -19.789405552842428,
-      "success": false,
-      "traffic": 12,
-      "epsilon": 0.19220897236762224,
-      "seed": 667979
+      "reward": 20.12910329500049,
+      "success": true,
+      "traffic": 6,
+      "epsilon": 0.07522729007873369,
+      "mean_loss": 2.5357166232787214,
+      "mean_q": 9.61912727355957,
+      "seed": 758249
     },
     {
       "episode": 89,
-      "reward": 12.540041657248548,
-      "success": true,
+      "reward": -16.105436922607133,
+      "success": false,
       "traffic": 3,
-      "epsilon": 0.1874304685708971,
-      "seed": 789809
+      "epsilon": 0.07104876044390306,
+      "mean_loss": 2.215659706065288,
+      "mean_q": 4.664638996124268,
+      "seed": 438145
     },
     {
       "episode": 90,
-      "reward": 12.514030669557027,
-      "success": true,
+      "reward": -16.249084383290008,
+      "success": false,
       "traffic": 3,
-      "epsilon": 0.18270550592585033,
-      "seed": 183660
+      "epsilon": 0.06697669526776576,
+      "mean_loss": 1.6140346945704598,
+      "mean_q": 4.564142227172852,
+      "seed": 781365
     },
     {
       "episode": 91,
-      "reward": 11.750773992085483,
+      "reward": 23.158227228319802,
       "success": true,
-      "traffic": 12,
-      "epsilon": 0.17803423654660877,
-      "seed": 554282
+      "traffic": 0,
+      "epsilon": 0.06301179518607168,
+      "mean_loss": 2.6976796811213717,
+      "mean_q": 10.765556335449219,
+      "seed": 43090
     },
     {
       "episode": 92,
-      "reward": -20.368148881591296,
+      "reward": -18.546993121364803,
       "success": false,
-      "traffic": 3,
-      "epsilon": 0.17341681517779273,
-      "seed": 240626
+      "traffic": 6,
+      "epsilon": 0.05915478944861766,
+      "mean_loss": 2.1944968373898197,
+      "mean_q": 3.652230739593506,
+      "seed": 30464
     },
     {
       "episode": 93,
-      "reward": 12.508236738442992,
-      "success": true,
-      "traffic": 3,
-      "epsilon": 0.16885339927913576,
-      "seed": 365285
+      "reward": -17.76685238897904,
+      "success": false,
+      "traffic": 6,
+      "epsilon": 0.0554064381378088,
+      "mean_loss": 1.685937641273168,
+      "mean_q": 5.570004463195801,
+      "seed": 465812
     },
     {
       "episode": 94,
-      "reward": 11.636929190796467,
-      "success": true,
-      "traffic": 6,
-      "epsilon": 0.1643441491141229,
-      "seed": 965369
+      "reward": -17.919999999999995,
+      "success": false,
+      "traffic": 0,
+      "epsilon": 0.051767534646643,
+      "mean_loss": 0.8202742408387936,
+      "mean_q": 4.1001296043396,
+      "seed": 335135
     },
     {
       "episode": 95,
-      "reward": 10.260435822226727,
-      "success": true,
+      "reward": -15.905296289803061,
+      "success": false,
       "traffic": 6,
-      "epsilon": 0.15988922784290155,
-      "seed": 120469
+      "epsilon": 0.05,
+      "mean_loss": 3.186927311660515,
+      "mean_q": 2.257385730743408,
+      "seed": 957841
     },
     {
       "episode": 96,
-      "reward": 12.47734432009937,
+      "reward": 16.247611966215707,
       "success": true,
       "traffic": 6,
-      "epsilon": 0.1554888016197394,
-      "seed": 207854
+      "epsilon": 0.05,
+      "mean_loss": 1.9548730264498813,
+      "mean_q": 11.022512435913086,
+      "seed": 73895
     },
     {
       "episode": 97,
-      "reward": -19.16375825584395,
-      "success": false,
-      "traffic": 6,
-      "epsilon": 0.15114303969532622,
-      "seed": 567565
+      "reward": 23.044773343445357,
+      "success": true,
+      "traffic": 3,
+      "epsilon": 0.05,
+      "mean_loss": 1.5766326184658443,
+      "mean_q": 9.432550430297852,
+      "seed": 167823
     },
     {
       "episode": 98,
-      "reward": -20.429847413908032,
+      "reward": -21.98465987966086,
       "success": false,
-      "traffic": 3,
-      "epsilon": 0.1468521145242402,
-      "seed": 936312
+      "traffic": 12,
+      "epsilon": 0.05,
+      "mean_loss": 2.124352502139906,
+      "mean_q": 4.6939191818237305,
+      "seed": 296347
     },
     {
       "episode": 99,
-      "reward": -18.832702310510967,
+      "reward": -46.67995165331612,
       "success": false,
-      "traffic": 12,
-      "epsilon": 0.14261620187792706,
-      "seed": 853313
+      "traffic": 0,
+      "epsilon": 0.05,
+      "mean_loss": 2.553386555071555,
+      "mean_q": 5.772311210632324,
+      "seed": 718793
     },
     {
       "episode": 100,
-      "reward": -19.973812868457326,
-      "success": false,
-      "traffic": 3,
-      "epsilon": 0.13843548096356836,
-      "seed": 811432
+      "reward": 22.21774094100547,
+      "success": true,
+      "traffic": 0,
+      "epsilon": 0.05,
+      "mean_loss": 2.5977167305097266,
+      "mean_q": 11.030924797058105,
+      "seed": 979625
     },
     {
       "episode": 101,
-      "reward": 12.192806914553241,
+      "reward": 12.135797026372062,
       "success": true,
-      "traffic": 6,
-      "epsilon": 0.13431013454924956,
-      "seed": 717834
+      "traffic": 12,
+      "epsilon": 0.05,
+      "mean_loss": 2.0547783518308087,
+      "mean_q": 7.135969638824463,
+      "seed": 628308
     },
     {
       "episode": 102,
-      "reward": 12.528747280714798,
-      "success": true,
-      "traffic": 3,
-      "epsilon": 0.13024034909587265,
-      "seed": 850551
+      "reward": -15.787609617603003,
+      "success": false,
+      "traffic": 6,
+      "epsilon": 0.05,
+      "mean_loss": 2.0851425389128346,
+      "mean_q": 4.211438179016113,
+      "seed": 79629
     },
     {
       "episode": 103,
-      "reward": -20.476743377926326,
-      "success": false,
-      "traffic": 12,
-      "epsilon": 0.12622631489629904,
-      "seed": 275480
+      "reward": 22.312440031111116,
+      "success": true,
+      "traffic": 3,
+      "epsilon": 0.05,
+      "mean_loss": 2.7584984532936856,
+      "mean_q": 4.19110631942749,
+      "seed": 321515
     },
     {
       "episode": 104,
-      "reward": -19.833989570860165,
+      "reward": -25.53580918229469,
       "success": false,
-      "traffic": 6,
-      "epsilon": 0.12226822622225175,
-      "seed": 739260
+      "traffic": 12,
+      "epsilon": 0.05,
+      "mean_loss": 2.1864197240634398,
+      "mean_q": 1.9819583892822266,
+      "seed": 549471
     },
     {
       "episode": 105,
-      "reward": 12.521657704750368,
-      "success": true,
-      "traffic": 3,
-      "epsilon": 0.11836628147955511,
-      "seed": 662961
+      "reward": -14.557866588444654,
+      "success": false,
+      "traffic": 6,
+      "epsilon": 0.05,
+      "mean_loss": 3.7526321613788607,
+      "mean_q": 6.05340576171875,
+      "seed": 577079
     },
     {
       "episode": 106,
-      "reward": -20.082385313696754,
-      "success": false,
-      "traffic": 6,
-      "epsilon": 0.1145206833723438,
-      "seed": 161469
+      "reward": 23.01110955386232,
+      "success": true,
+      "traffic": 0,
+      "epsilon": 0.05,
+      "mean_loss": 2.443597977866932,
+      "mean_q": 9.9050874710083,
+      "seed": 498668
     },
     {
       "episode": 107,
-      "reward": 12.576831252860735,
-      "success": true,
-      "traffic": 3,
-      "epsilon": 0.1107316390769349,
-      "seed": 461883
+      "reward": -23.553720390184807,
+      "success": false,
+      "traffic": 6,
+      "epsilon": 0.05,
+      "mean_loss": 1.7476241889894009,
+      "mean_q": 7.217759132385254,
+      "seed": 177914
     },
     {
       "episode": 108,
-      "reward": 12.541683389246945,
-      "success": true,
-      "traffic": 6,
-      "epsilon": 0.10699936042612208,
-      "seed": 641917
+      "reward": -15.786243628479824,
+      "success": false,
+      "traffic": 12,
+      "epsilon": 0.05,
+      "mean_loss": 3.561235238414477,
+      "mean_q": 2.8328287601470947,
+      "seed": 356221
     },
     {
       "episode": 109,
-      "reward": -19.768255042805684,
+      "reward": -16.32287114876381,
       "success": false,
       "traffic": 6,
-      "epsilon": 0.1033240641047289,
-      "seed": 905150
+      "epsilon": 0.05,
+      "mean_loss": 3.915075414814055,
+      "mean_q": 6.610971927642822,
+      "seed": 652098
     },
     {
       "episode": 110,
-      "reward": 11.047616719321063,
+      "reward": 20.170425656998773,
       "success": true,
       "traffic": 12,
-      "epsilon": 0.0997059718573406,
-      "seed": 288791
+      "epsilon": 0.05,
+      "mean_loss": 2.5758837370266177,
+      "mean_q": 5.433660984039307,
+      "seed": 744441
     },
     {
       "episode": 111,
-      "reward": 9.334776380789602,
-      "success": true,
-      "traffic": 12,
-      "epsilon": 0.0961453107092304,
-      "seed": 774382
+      "reward": -17.2449813088862,
+      "success": false,
+      "traffic": 6,
+      "epsilon": 0.05,
+      "mean_loss": 2.9917270484069984,
+      "mean_q": 4.950120449066162,
+      "seed": 770241
     },
     {
       "episode": 112,
-      "reward": -19.831965949303182,
-      "success": false,
+      "reward": 22.918357845665412,
+      "success": true,
       "traffic": 3,
-      "epsilon": 0.09264231320160216,
-      "seed": 206422
+      "epsilon": 0.05,
+      "mean_loss": 3.1580414914060384,
+      "mean_q": 8.03400707244873,
+      "seed": 212139
     },
     {
       "episode": 113,
-      "reward": -20.99547955095806,
-      "success": false,
-      "traffic": 6,
-      "epsilon": 0.08919721764239286,
-      "seed": 771537
+      "reward": 22.948042985696603,
+      "success": true,
+      "traffic": 0,
+      "epsilon": 0.05,
+      "mean_loss": 1.761518398327614,
+      "mean_q": 8.766779899597168,
+      "seed": 879432
     },
     {
       "episode": 114,
-      "reward": -19.859920942691932,
+      "reward": -19.1,
       "success": false,
-      "traffic": 6,
-      "epsilon": 0.08581026837401373,
-      "seed": 78372
+      "traffic": 3,
+      "epsilon": 0.05,
+      "mean_loss": 3.007687221467495,
+      "mean_q": 3.217967987060547,
+      "seed": 551375
     },
     {
       "episode": 115,
-      "reward": 10.147363148776625,
+      "reward": 22.266242941812468,
       "success": true,
-      "traffic": 12,
-      "epsilon": 0.08248171605956474,
-      "seed": 895385
+      "traffic": 6,
+      "epsilon": 0.05,
+      "mean_loss": 1.9216043402130405,
+      "mean_q": 7.347475528717041,
+      "seed": 416284
     },
     {
       "episode": 116,
-      "reward": 12.57536580776859,
-      "success": true,
-      "traffic": 3,
-      "epsilon": 0.07921181798923183,
-      "seed": 205572
+      "reward": -19.007829158068066,
+      "success": false,
+      "traffic": 0,
+      "epsilon": 0.05,
+      "mean_loss": 2.9604792598296297,
+      "mean_q": 1.6069257259368896,
+      "seed": 281760
     },
     {
       "episode": 117,
-      "reward": 12.538305852063253,
-      "success": true,
+      "reward": -16.199914728553125,
+      "success": false,
       "traffic": 3,
-      "epsilon": 0.07600083840877751,
-      "seed": 262683
+      "epsilon": 0.05,
+      "mean_loss": 1.7541605641267128,
+      "mean_q": 4.017306804656982,
+      "seed": 919130
     },
     {
       "episode": 118,
-      "reward": 12.556559377486145,
-      "success": true,
+      "reward": -18.872451651523896,
+      "success": false,
       "traffic": 12,
-      "epsilon": 0.07284904887226422,
-      "seed": 20944
+      "epsilon": 0.05,
+      "mean_loss": 0.8397125159204006,
+      "mean_q": 4.521432399749756,
+      "seed": 177516
     },
     {
       "episode": 119,
-      "reward": 12.49666372999865,
+      "reward": 12.976517995167178,
       "success": true,
       "traffic": 6,
-      "epsilon": 0.06975672862141226,
-      "seed": 270680
+      "epsilon": 0.05,
+      "mean_loss": 2.6129207821755576,
+      "mean_q": 7.489699363708496,
+      "seed": 492936
     },
     {
       "episode": 120,
-      "reward": 12.544150877992053,
-      "success": true,
-      "traffic": 6,
-      "epsilon": 0.06672416499429615,
-      "seed": 587970
-    },
-    {
-      "episode": 121,
-      "reward": -19.670714999661836,
-      "success": false,
-      "traffic": 3,
-      "epsilon": 0.06375165386643182,
-      "seed": 427564
-    },
-    {
-      "episode": 122,
-      "reward": 12.576539836588445,
-      "success": true,
-      "traffic": 3,
-      "epsilon": 0.060839500127710125,
-      "seed": 637360
-    },
-    {
-      "episode": 123,
-      "reward": -20.419985932167076,
-      "success": false,
-      "traffic": 12,
-      "epsilon": 0.0579880181990996,
-      "seed": 420992
-    },
-    {
-      "episode": 124,
-      "reward": 10.287826064131075,
-      "success": true,
-      "traffic": 6,
-      "epsilon": 0.05519753259358954,
-      "seed": 574999
-    },
-    {
-      "episode": 125,
-      "reward": 12.566605570736574,
-      "success": true,
-      "traffic": 3,
-      "epsilon": 0.0524683785264813,
-      "seed": 552986
-    },
-    {
-      "episode": 126,
-      "reward": 12.518092646457497,
-      "success": true,
-      "traffic": 6,
-      "epsilon": 0.05,
-      "seed": 15272
-    },
-    {
-      "episode": 127,
-      "reward": -17.79845373013414,
-      "success": false,
-      "traffic": 12,
-      "epsilon": 0.05,
-      "seed": 864767
-    },
-    {
-      "episode": 128,
-      "reward": 12.548047750521274,
-      "success": true,
-      "traffic": 6,
-      "epsilon": 0.05,
-      "seed": 487558
-    },
-    {
-      "episode": 129,
-      "reward": -19.118504864779798,
-      "success": false,
-      "traffic": 6,
-      "epsilon": 0.05,
-      "seed": 295265
-    },
-    {
-      "episode": 130,
-      "reward": 11.016709229199998,
+      "reward": 19.23200051389739,
       "success": true,
       "traffic": 12,
       "epsilon": 0.05,
-      "seed": 365735
-    },
-    {
-      "episode": 131,
-      "reward": 12.552793219658938,
-      "success": true,
-      "traffic": 6,
-      "epsilon": 0.05,
-      "seed": 776848
-    },
-    {
-      "episode": 132,
-      "reward": 12.581901477843463,
-      "success": true,
-      "traffic": 12,
-      "epsilon": 0.05,
-      "seed": 993656
-    },
-    {
-      "episode": 133,
-      "reward": 12.51586287826186,
-      "success": true,
-      "traffic": 6,
-      "epsilon": 0.05,
-      "seed": 138169
-    },
-    {
-      "episode": 134,
-      "reward": 12.591818210658516,
-      "success": true,
-      "traffic": 3,
-      "epsilon": 0.05,
-      "seed": 494656
-    },
-    {
-      "episode": 135,
-      "reward": 12.596550142830917,
-      "success": true,
-      "traffic": 12,
-      "epsilon": 0.05,
-      "seed": 117713
-    },
-    {
-      "episode": 136,
-      "reward": 12.506711229812343,
-      "success": true,
-      "traffic": 6,
-      "epsilon": 0.05,
-      "seed": 991993
-    },
-    {
-      "episode": 137,
-      "reward": 12.52155828736717,
-      "success": true,
-      "traffic": 3,
-      "epsilon": 0.05,
-      "seed": 110132
-    },
-    {
-      "episode": 138,
-      "reward": 12.537761478552,
-      "success": true,
-      "traffic": 3,
-      "epsilon": 0.05,
-      "seed": 622069
-    },
-    {
-      "episode": 139,
-      "reward": -19.7930651960942,
-      "success": false,
-      "traffic": 3,
-      "epsilon": 0.05,
-      "seed": 354733
-    },
-    {
-      "episode": 140,
-      "reward": 12.59654144835996,
-      "success": true,
-      "traffic": 6,
-      "epsilon": 0.05,
-      "seed": 976100
-    },
-    {
-      "episode": 141,
-      "reward": 12.51149828763639,
-      "success": true,
-      "traffic": 3,
-      "epsilon": 0.05,
-      "seed": 986840
-    },
-    {
-      "episode": 142,
-      "reward": -19.91713719667203,
-      "success": false,
-      "traffic": 3,
-      "epsilon": 0.05,
-      "seed": 439740
-    },
-    {
-      "episode": 143,
-      "reward": -19.298845722021582,
-      "success": false,
-      "traffic": 3,
-      "epsilon": 0.05,
-      "seed": 644247
-    },
-    {
-      "episode": 144,
-      "reward": -18.578895766196375,
-      "success": false,
-      "traffic": 12,
-      "epsilon": 0.05,
-      "seed": 514939
-    },
-    {
-      "episode": 145,
-      "reward": 12.535175054132283,
-      "success": true,
-      "traffic": 12,
-      "epsilon": 0.05,
-      "seed": 875659
-    },
-    {
-      "episode": 146,
-      "reward": 12.577481344432702,
-      "success": true,
-      "traffic": 3,
-      "epsilon": 0.05,
-      "seed": 46187
-    },
-    {
-      "episode": 147,
-      "reward": 12.551564375453943,
-      "success": true,
-      "traffic": 6,
-      "epsilon": 0.05,
-      "seed": 999436
-    },
-    {
-      "episode": 148,
-      "reward": 12.502328920923661,
-      "success": true,
-      "traffic": 3,
-      "epsilon": 0.05,
-      "seed": 431323
-    },
-    {
-      "episode": 149,
-      "reward": 12.5665444078495,
-      "success": true,
-      "traffic": 3,
-      "epsilon": 0.05,
-      "seed": 10231
-    },
-    {
-      "episode": 150,
-      "reward": 12.333363659095646,
-      "success": true,
-      "traffic": 12,
-      "epsilon": 0.05,
-      "seed": 330999
-    },
-    {
-      "episode": 151,
-      "reward": 12.501363201851955,
-      "success": true,
-      "traffic": 6,
-      "epsilon": 0.05,
-      "seed": 755948
-    },
-    {
-      "episode": 152,
-      "reward": -20.89903881632785,
-      "success": false,
-      "traffic": 6,
-      "epsilon": 0.05,
-      "seed": 116104
-    },
-    {
-      "episode": 153,
-      "reward": 12.594308027287264,
-      "success": true,
-      "traffic": 3,
-      "epsilon": 0.05,
-      "seed": 888032
-    },
-    {
-      "episode": 154,
-      "reward": -15.238079435823003,
-      "success": false,
-      "traffic": 12,
-      "epsilon": 0.05,
-      "seed": 741916
-    },
-    {
-      "episode": 155,
-      "reward": 12.587610907129577,
-      "success": true,
-      "traffic": 3,
-      "epsilon": 0.05,
-      "seed": 522092
-    },
-    {
-      "episode": 156,
-      "reward": 12.509303089832699,
-      "success": true,
-      "traffic": 3,
-      "epsilon": 0.05,
-      "seed": 417177
-    },
-    {
-      "episode": 157,
-      "reward": 12.57666387976678,
-      "success": true,
-      "traffic": 3,
-      "epsilon": 0.05,
-      "seed": 910822
-    },
-    {
-      "episode": 158,
-      "reward": 12.572870822468301,
-      "success": true,
-      "traffic": 3,
-      "epsilon": 0.05,
-      "seed": 746471
-    },
-    {
-      "episode": 159,
-      "reward": 12.586540514276887,
-      "success": true,
-      "traffic": 3,
-      "epsilon": 0.05,
-      "seed": 112212
-    },
-    {
-      "episode": 160,
-      "reward": 11.051542900511395,
-      "success": true,
-      "traffic": 3,
-      "epsilon": 0.05,
-      "seed": 510122
+      "mean_loss": 2.153387933099103,
+      "mean_q": 9.82446575164795,
+      "seed": 532447
     }
   ],
   "evaluation": [
@@ -1290,220 +1212,120 @@
       "traffic": 0,
       "before": {
         "traffic": 0,
-        "episodes": 10,
+        "episodes": 5,
         "success_rate": 0.0,
-        "collision_rate": 0.0,
-        "mean_reward": 1.3269205658324261,
-        "mean_speed_kmh": 5.38170259378106,
+        "collision_rate": 1.0,
+        "mean_reward": -51.465016336708516,
+        "mean_speed_kmh": 19.852224937017347,
         "details": [
           {
             "seed": 1000000,
             "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
+            "crashed": true,
+            "distance_m": 175.0,
+            "reward": -51.465016336708516,
+            "mean_speed_kmh": 19.852224937017347,
+            "lane_change_requests": 0,
+            "end_reason": "collision"
           },
           {
             "seed": 1000001,
             "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
+            "crashed": true,
+            "distance_m": 175.0,
+            "reward": -51.465016336708516,
+            "mean_speed_kmh": 19.852224937017347,
+            "lane_change_requests": 0,
+            "end_reason": "collision"
           },
           {
             "seed": 1000002,
             "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
+            "crashed": true,
+            "distance_m": 175.0,
+            "reward": -51.465016336708516,
+            "mean_speed_kmh": 19.852224937017347,
+            "lane_change_requests": 0,
+            "end_reason": "collision"
           },
           {
             "seed": 1000003,
             "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
+            "crashed": true,
+            "distance_m": 175.0,
+            "reward": -51.465016336708516,
+            "mean_speed_kmh": 19.852224937017347,
+            "lane_change_requests": 0,
+            "end_reason": "collision"
           },
           {
             "seed": 1000004,
             "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
-          },
-          {
-            "seed": 1000005,
-            "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
-          },
-          {
-            "seed": 1000006,
-            "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
-          },
-          {
-            "seed": 1000007,
-            "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
-          },
-          {
-            "seed": 1000008,
-            "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
-          },
-          {
-            "seed": 1000009,
-            "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
+            "crashed": true,
+            "distance_m": 175.0,
+            "reward": -51.465016336708516,
+            "mean_speed_kmh": 19.852224937017347,
+            "lane_change_requests": 0,
+            "end_reason": "collision"
           }
         ]
       },
       "after": {
         "traffic": 0,
-        "episodes": 10,
+        "episodes": 5,
         "success_rate": 1.0,
         "collision_rate": 0.0,
-        "mean_reward": 19.95376169800362,
-        "mean_speed_kmh": 100.69704500785771,
+        "mean_reward": 60.02134929270947,
+        "mean_speed_kmh": 84.57692838204414,
         "details": [
           {
             "seed": 1000000,
             "success": true,
             "crashed": false,
-            "distance_m": 1000.1212063236983,
-            "reward": 19.953761698003618,
-            "mean_speed_kmh": 100.69704500785771,
-            "lane_change_requests": 3,
+            "distance_m": 1000.1856279058898,
+            "reward": 60.02134929270948,
+            "mean_speed_kmh": 84.57692838204414,
+            "lane_change_requests": 1,
             "end_reason": "success"
           },
           {
             "seed": 1000001,
             "success": true,
             "crashed": false,
-            "distance_m": 1000.1212063236983,
-            "reward": 19.953761698003618,
-            "mean_speed_kmh": 100.69704500785771,
-            "lane_change_requests": 3,
+            "distance_m": 1000.1856279058898,
+            "reward": 60.02134929270948,
+            "mean_speed_kmh": 84.57692838204414,
+            "lane_change_requests": 1,
             "end_reason": "success"
           },
           {
             "seed": 1000002,
             "success": true,
             "crashed": false,
-            "distance_m": 1000.1212063236983,
-            "reward": 19.953761698003618,
-            "mean_speed_kmh": 100.69704500785771,
-            "lane_change_requests": 3,
+            "distance_m": 1000.1856279058898,
+            "reward": 60.02134929270948,
+            "mean_speed_kmh": 84.57692838204414,
+            "lane_change_requests": 1,
             "end_reason": "success"
           },
           {
             "seed": 1000003,
             "success": true,
             "crashed": false,
-            "distance_m": 1000.1212063236983,
-            "reward": 19.953761698003618,
-            "mean_speed_kmh": 100.69704500785771,
-            "lane_change_requests": 3,
+            "distance_m": 1000.1856279058898,
+            "reward": 60.02134929270948,
+            "mean_speed_kmh": 84.57692838204414,
+            "lane_change_requests": 1,
             "end_reason": "success"
           },
           {
             "seed": 1000004,
             "success": true,
             "crashed": false,
-            "distance_m": 1000.1212063236983,
-            "reward": 19.953761698003618,
-            "mean_speed_kmh": 100.69704500785771,
-            "lane_change_requests": 3,
-            "end_reason": "success"
-          },
-          {
-            "seed": 1000005,
-            "success": true,
-            "crashed": false,
-            "distance_m": 1000.1212063236983,
-            "reward": 19.953761698003618,
-            "mean_speed_kmh": 100.69704500785771,
-            "lane_change_requests": 3,
-            "end_reason": "success"
-          },
-          {
-            "seed": 1000006,
-            "success": true,
-            "crashed": false,
-            "distance_m": 1000.1212063236983,
-            "reward": 19.953761698003618,
-            "mean_speed_kmh": 100.69704500785771,
-            "lane_change_requests": 3,
-            "end_reason": "success"
-          },
-          {
-            "seed": 1000007,
-            "success": true,
-            "crashed": false,
-            "distance_m": 1000.1212063236983,
-            "reward": 19.953761698003618,
-            "mean_speed_kmh": 100.69704500785771,
-            "lane_change_requests": 3,
-            "end_reason": "success"
-          },
-          {
-            "seed": 1000008,
-            "success": true,
-            "crashed": false,
-            "distance_m": 1000.1212063236983,
-            "reward": 19.953761698003618,
-            "mean_speed_kmh": 100.69704500785771,
-            "lane_change_requests": 3,
-            "end_reason": "success"
-          },
-          {
-            "seed": 1000009,
-            "success": true,
-            "crashed": false,
-            "distance_m": 1000.1212063236983,
-            "reward": 19.953761698003618,
-            "mean_speed_kmh": 100.69704500785771,
-            "lane_change_requests": 3,
+            "distance_m": 1000.1856279058898,
+            "reward": 60.02134929270948,
+            "mean_speed_kmh": 84.57692838204414,
+            "lane_change_requests": 1,
             "end_reason": "success"
           }
         ]
@@ -1513,129 +1335,79 @@
       "traffic": 6,
       "before": {
         "traffic": 6,
-        "episodes": 10,
+        "episodes": 5,
         "success_rate": 0.0,
-        "collision_rate": 0.0,
-        "mean_reward": 1.3269205658324261,
-        "mean_speed_kmh": 5.38170259378106,
+        "collision_rate": 1.0,
+        "mean_reward": -51.465016336708516,
+        "mean_speed_kmh": 19.852224937017347,
         "details": [
           {
             "seed": 1000000,
             "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
+            "crashed": true,
+            "distance_m": 175.0,
+            "reward": -51.465016336708516,
+            "mean_speed_kmh": 19.852224937017347,
+            "lane_change_requests": 0,
+            "end_reason": "collision"
           },
           {
             "seed": 1000001,
             "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
+            "crashed": true,
+            "distance_m": 175.0,
+            "reward": -51.465016336708516,
+            "mean_speed_kmh": 19.852224937017347,
+            "lane_change_requests": 0,
+            "end_reason": "collision"
           },
           {
             "seed": 1000002,
             "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
+            "crashed": true,
+            "distance_m": 175.0,
+            "reward": -51.465016336708516,
+            "mean_speed_kmh": 19.852224937017347,
+            "lane_change_requests": 0,
+            "end_reason": "collision"
           },
           {
             "seed": 1000003,
             "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
+            "crashed": true,
+            "distance_m": 175.0,
+            "reward": -51.465016336708516,
+            "mean_speed_kmh": 19.852224937017347,
+            "lane_change_requests": 0,
+            "end_reason": "collision"
           },
           {
             "seed": 1000004,
             "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
-          },
-          {
-            "seed": 1000005,
-            "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
-          },
-          {
-            "seed": 1000006,
-            "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
-          },
-          {
-            "seed": 1000007,
-            "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
-          },
-          {
-            "seed": 1000008,
-            "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
-          },
-          {
-            "seed": 1000009,
-            "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
+            "crashed": true,
+            "distance_m": 175.0,
+            "reward": -51.465016336708516,
+            "mean_speed_kmh": 19.852224937017347,
+            "lane_change_requests": 0,
+            "end_reason": "collision"
           }
         ]
       },
       "after": {
         "traffic": 6,
-        "episodes": 10,
+        "episodes": 5,
         "success_rate": 1.0,
         "collision_rate": 0.0,
-        "mean_reward": 19.955936203332993,
-        "mean_speed_kmh": 103.12975308346851,
+        "mean_reward": 60.05288900979326,
+        "mean_speed_kmh": 88.76066476649876,
         "details": [
           {
             "seed": 1000000,
             "success": true,
             "crashed": false,
-            "distance_m": 1000.2500951172617,
-            "reward": 19.991539717083764,
-            "mean_speed_kmh": 106.94819875816508,
+            "distance_m": 1000.1770173892717,
+            "reward": 60.03769858541878,
+            "mean_speed_kmh": 100.39427014345857,
             "lane_change_requests": 1,
             "end_reason": "success"
           },
@@ -1643,89 +1415,39 @@
             "seed": 1000001,
             "success": true,
             "crashed": false,
-            "distance_m": 1000.1212063236983,
-            "reward": 19.953761698003618,
-            "mean_speed_kmh": 100.69704500785771,
-            "lane_change_requests": 3,
+            "distance_m": 1000.1856279058898,
+            "reward": 60.02134929270948,
+            "mean_speed_kmh": 84.57692838204414,
+            "lane_change_requests": 1,
             "end_reason": "success"
           },
           {
             "seed": 1000002,
             "success": true,
             "crashed": false,
-            "distance_m": 1001.7992430517534,
-            "reward": 19.898732196806844,
-            "mean_speed_kmh": 105.98075046482309,
-            "lane_change_requests": 7,
+            "distance_m": 1002.1856279058829,
+            "reward": 60.13769858541909,
+            "mean_speed_kmh": 91.19581560985291,
+            "lane_change_requests": 1,
             "end_reason": "success"
           },
           {
             "seed": 1000003,
             "success": true,
             "crashed": false,
-            "distance_m": 1000.0360202070167,
-            "reward": 19.95604787762204,
-            "mean_speed_kmh": 97.19076107665603,
-            "lane_change_requests": 3,
+            "distance_m": 1000.1856279058898,
+            "reward": 60.02134929270948,
+            "mean_speed_kmh": 84.57692838204414,
+            "lane_change_requests": 1,
             "end_reason": "success"
           },
           {
             "seed": 1000004,
             "success": true,
             "crashed": false,
-            "distance_m": 1001.2500951172972,
-            "reward": 20.001539717084107,
-            "mean_speed_kmh": 107.05502368398454,
-            "lane_change_requests": 1,
-            "end_reason": "success"
-          },
-          {
-            "seed": 1000005,
-            "success": true,
-            "crashed": false,
-            "distance_m": 1002.7800825014044,
-            "reward": 19.94653971708394,
-            "mean_speed_kmh": 105.13820634157608,
-            "lane_change_requests": 5,
-            "end_reason": "success"
-          },
-          {
-            "seed": 1000006,
-            "success": true,
-            "crashed": false,
-            "distance_m": 1000.3482678825123,
-            "reward": 19.921539717083792,
-            "mean_speed_kmh": 106.11042053382842,
-            "lane_change_requests": 5,
-            "end_reason": "success"
-          },
-          {
-            "seed": 1000007,
-            "success": true,
-            "crashed": false,
-            "distance_m": 1000.1212063236983,
-            "reward": 19.953761698003618,
-            "mean_speed_kmh": 100.69704500785771,
-            "lane_change_requests": 3,
-            "end_reason": "success"
-          },
-          {
-            "seed": 1000008,
-            "success": true,
-            "crashed": false,
-            "distance_m": 1001.8586234009076,
-            "reward": 19.939342017050258,
-            "mean_speed_kmh": 95.10955595100243,
-            "lane_change_requests": 5,
-            "end_reason": "success"
-          },
-          {
-            "seed": 1000009,
-            "success": true,
-            "crashed": false,
-            "distance_m": 1000.7521108668827,
-            "reward": 19.99655767750796,
-            "mean_speed_kmh": 106.37052400893393,
+            "distance_m": 1000.6896890515718,
+            "reward": 60.04634929270948,
+            "mean_speed_kmh": 83.05938131509406,
             "lane_change_requests": 1,
             "end_reason": "success"
           }
@@ -1736,149 +1458,99 @@
       "traffic": 12,
       "before": {
         "traffic": 12,
-        "episodes": 10,
+        "episodes": 5,
         "success_rate": 0.0,
-        "collision_rate": 0.0,
-        "mean_reward": 1.3509205658324261,
-        "mean_speed_kmh": 5.47759604550137,
+        "collision_rate": 1.0,
+        "mean_reward": -51.465016336708516,
+        "mean_speed_kmh": 19.852224937017347,
         "details": [
           {
             "seed": 1000000,
             "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
+            "crashed": true,
+            "distance_m": 175.0,
+            "reward": -51.465016336708516,
+            "mean_speed_kmh": 19.852224937017347,
+            "lane_change_requests": 0,
+            "end_reason": "collision"
           },
           {
             "seed": 1000001,
             "success": false,
-            "crashed": false,
-            "distance_m": 156.4599001072263,
-            "reward": 1.5519205658324247,
-            "mean_speed_kmh": 6.280703703658974,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
+            "crashed": true,
+            "distance_m": 175.0,
+            "reward": -51.465016336708516,
+            "mean_speed_kmh": 19.852224937017347,
+            "lane_change_requests": 0,
+            "end_reason": "collision"
           },
           {
             "seed": 1000002,
             "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
+            "crashed": true,
+            "distance_m": 175.0,
+            "reward": -51.465016336708516,
+            "mean_speed_kmh": 19.852224937017347,
+            "lane_change_requests": 0,
+            "end_reason": "collision"
           },
           {
             "seed": 1000003,
             "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
+            "crashed": true,
+            "distance_m": 175.0,
+            "reward": -51.465016336708516,
+            "mean_speed_kmh": 19.852224937017347,
+            "lane_change_requests": 0,
+            "end_reason": "collision"
           },
           {
             "seed": 1000004,
             "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
-          },
-          {
-            "seed": 1000005,
-            "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
-          },
-          {
-            "seed": 1000006,
-            "success": false,
-            "crashed": false,
-            "distance_m": 135.50390700064835,
-            "reward": 1.341920565832426,
-            "mean_speed_kmh": 5.441636001106255,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
-          },
-          {
-            "seed": 1000007,
-            "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
-          },
-          {
-            "seed": 1000008,
-            "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
-          },
-          {
-            "seed": 1000009,
-            "success": false,
-            "crashed": false,
-            "distance_m": 134.56127776419137,
-            "reward": 1.3269205658324263,
-            "mean_speed_kmh": 5.3817025937810605,
-            "lane_change_requests": 1,
-            "end_reason": "time_limit"
+            "crashed": true,
+            "distance_m": 175.0,
+            "reward": -51.465016336708516,
+            "mean_speed_kmh": 19.852224937017347,
+            "lane_change_requests": 0,
+            "end_reason": "collision"
           }
         ]
       },
       "after": {
         "traffic": 12,
-        "episodes": 10,
-        "success_rate": 0.9,
-        "collision_rate": 0.0,
-        "mean_reward": 18.07956804086413,
-        "mean_speed_kmh": 89.21830348850406,
+        "episodes": 5,
+        "success_rate": 0.6,
+        "collision_rate": 0.4,
+        "mean_reward": 31.410270403563533,
+        "mean_speed_kmh": 91.16699486663966,
         "details": [
           {
             "seed": 1000000,
             "success": true,
             "crashed": false,
-            "distance_m": 1002.2500951172624,
-            "reward": 20.011539717083757,
-            "mean_speed_kmh": 107.1618486097971,
+            "distance_m": 1002.6894363933816,
+            "reward": 60.162698585418916,
+            "mean_speed_kmh": 91.70442381091785,
             "lane_change_requests": 1,
             "end_reason": "success"
           },
           {
             "seed": 1000001,
-            "success": true,
-            "crashed": false,
-            "distance_m": 1002.6892643288659,
-            "reward": 20.01653971708702,
-            "mean_speed_kmh": 105.03355517881772,
-            "lane_change_requests": 1,
-            "end_reason": "success"
+            "success": false,
+            "crashed": true,
+            "distance_m": 180.01549910630837,
+            "reward": -11.133756685554347,
+            "mean_speed_kmh": 82.46819566162128,
+            "lane_change_requests": 2,
+            "end_reason": "collision"
           },
           {
             "seed": 1000002,
             "success": true,
             "crashed": false,
-            "distance_m": 1002.2500951172624,
-            "reward": 20.011539717083757,
-            "mean_speed_kmh": 107.1618486097971,
+            "distance_m": 1000.6897118745464,
+            "reward": 60.06270265390276,
+            "mean_speed_kmh": 103.32248111979938,
             "lane_change_requests": 1,
             "end_reason": "success"
           },
@@ -1886,75 +1558,25 @@
             "seed": 1000003,
             "success": true,
             "crashed": false,
-            "distance_m": 1002.1533914393492,
-            "reward": 20.01153971708375,
-            "mean_speed_kmh": 92.36200251023433,
+            "distance_m": 1002.1894446161084,
+            "reward": 60.1376985854188,
+            "mean_speed_kmh": 101.4425364648922,
             "lane_change_requests": 1,
             "end_reason": "success"
           },
           {
             "seed": 1000004,
-            "success": true,
-            "crashed": false,
-            "distance_m": 1001.1892651644757,
-            "reward": 20.001539717948106,
-            "mean_speed_kmh": 103.37404866651337,
-            "lane_change_requests": 1,
-            "end_reason": "success"
-          },
-          {
-            "seed": 1000005,
-            "success": true,
-            "crashed": false,
-            "distance_m": 1001.7500951186626,
-            "reward": 20.006539717096246,
-            "mean_speed_kmh": 106.791547282682,
-            "lane_change_requests": 1,
-            "end_reason": "success"
-          },
-          {
-            "seed": 1000006,
-            "success": true,
-            "crashed": false,
-            "distance_m": 1001.9852210586662,
-            "reward": 19.93798182234257,
-            "mean_speed_kmh": 84.62935494246663,
-            "lane_change_requests": 5,
-            "end_reason": "success"
-          },
-          {
-            "seed": 1000007,
-            "success": true,
-            "crashed": false,
-            "distance_m": 1001.6751584814238,
-            "reward": 19.999999999999876,
-            "mean_speed_kmh": 72.0,
-            "lane_change_requests": 1,
-            "end_reason": "success"
-          },
-          {
-            "seed": 1000008,
-            "success": true,
-            "crashed": false,
-            "distance_m": 1001.7068607139543,
-            "reward": 20.00653971708376,
-            "mean_speed_kmh": 107.10843614688909,
-            "lane_change_requests": 1,
-            "end_reason": "success"
-          },
-          {
-            "seed": 1000009,
             "success": false,
-            "crashed": false,
-            "distance_m": 163.7351602295497,
-            "reward": 0.7919205658324274,
-            "mean_speed_kmh": 6.560392937843215,
-            "lane_change_requests": 5,
-            "end_reason": "time_limit"
+            "crashed": true,
+            "distance_m": 174.96871597123092,
+            "reward": -12.177991121368466,
+            "mean_speed_kmh": 76.89733727596754,
+            "lane_change_requests": 2,
+            "end_reason": "collision"
           }
         ]
       }
     }
   ],
-  "elapsed_s": 495.7143227000197
+  "elapsed_s": 411.9992318000004
 }

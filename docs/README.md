@@ -14,13 +14,20 @@ docs/
 │   └── KIEN_THUC_CHUNG_MOI_TRUONG_THAY_THANH.md # Ghi chú & yêu cầu bài toán từ giảng viên
 ├── thuat_toan/                    # 2. TÀI LIỆU VỀ THUẬT TOÁN HỌC TĂNG CƯỜNG (RL)
 │   ├── dqn/                              # Chuyên đề Thuật toán 1: Deep Q-Network & MARL
+│   │   ├── BAO_CAO_KET_QUA_DQN.md        # Báo cáo minh chứng kết quả huấn luyện & đánh giá DQN 2013
+│   │   ├── BAO_CAO_KET_QUA_DQN.docx      # Bản Word báo cáo kết quả kèm đồ thị nhúng
 │   │   ├── GIAI_THICH_CODE_DQN.md        # Giải thích chi tiết mã nguồn DQN 2013, QNetwork, Buffer & Train
+│   │   ├── MA_GIA_DQN.md                 # Mã giả (Pseudocode) chuẩn DQN 2013 & ánh xạ mã nguồn
 │   │   ├── THUAT_TOAN_DQN.md             # Lý thuyết DQN 2013, kiến trúc mạng & phân tích so sánh
 │   │   └── BAO_CAO_TH2.md                # Thuật toán đa tác nhân (MARL) & Q-learning (NetLogo)
-│   └── ddqn/                             # Chuyên đề Thuật toán 2: Double Dueling DQN (Ngô Tuấn Anh)
-│       ├── THUAT_TOAN_DDQN.md            # Lý thuyết Double Dueling DQN, kiến trúc V(s)/A(s,a) & Soft Update
-│       └── GIAI_THICH_CODE_DDQN.md       # Giải thích chi tiết mã nguồn DuelingQNetwork, train_ddqn & tích hợp GUI
+│   └── sarsa/                            # Chuyên đề Thuật toán 2: Semi-gradient SARSA PyTorch (Ngô Tuấn Anh)
+│       ├── THUAT_TOAN_SARSA.md           # Lý thuyết Semi-gradient SARSA, mã giả Sutton & Barto Mục 10.1 & kết quả
+│       ├── THUAT_TOAN_SARSA.docx         # Bản Word lý thuyết Semi-gradient SARSA sẵn sàng in ấn
+│       ├── GIAI_THICH_CODE_SARSA.md      # Giải thích từng dòng code khớp 1-đối-1 mã giả & kịch bản báo cáo
+│       └── GIAI_THICH_CODE_SARSA.docx    # Bản Word giải thích code & kịch bản báo cáo Semi-gradient SARSA
 ├── bao_cao_thuyet_trinh/          # 3. SLIDE BÁO CÁO & THUYẾT TRÌNH
+│   ├── TIEU_LUAN_DU_AN.md                # Tiểu luận tổng hợp dự án (MDP + Thuật toán + Thực nghiệm, để trống mã giả)
+│   ├── TIEU_LUAN_DU_AN.docx              # Bản Word tiểu luận sẵn sàng tự bổ sung mã giả & in nộp
 │   └── SLIDE_THUYET_TRINH_BUOI_2.md      # Đề cương & nội dung slide thuyết trình nhóm buổi 2
 ├── hinh_anh/                      # 4. HÌNH ẢNH GIAO DIỆN & MINH HỌA KẾT QUẢ
 │   ├── preview_main_view.png             # Ảnh giao diện chính tinh gọn 4 nút điều khiển
@@ -52,10 +59,12 @@ docs/
 
 | Tên Tài Liệu | Mô Tả Tóm Tắt |
 | :--- | :--- |
+| [**`dqn/BAO_CAO_KET_QUA_DQN.md`**](file:///d:/Hoc_Tang_Cuong/docs/thuat_toan/dqn/BAO_CAO_KET_QUA_DQN.md) | **Báo cáo minh chứng kết quả huấn luyện & đánh giá DQN 2013 ([`.docx`](file:///d:/Hoc_Tang_Cuong/docs/thuat_toan/dqn/BAO_CAO_KET_QUA_DQN.docx)):**<br>• Thống kê hội tụ 200 episodes & Best Checkpoint ở Episode 130 (`val_success = 1.000`).<br>• So sánh Before (`0%`) vs After (`100% / 100% / 90%`) thuần DQN 2013 và đối chứng Safety Shield (`100%`).<br>• Kết quả benchmark đối sánh 4 thuật toán, kiểm thử đa làn `2..6` và đồ thị minh họa. |
 | [**`dqn/GIAI_THICH_CODE_DQN.md`**](file:///d:/PTAPP/Reinforcement-Learning/docs/thuat_toan/dqn/GIAI_THICH_CODE_DQN.md) | **Giải thích chi tiết toàn bộ mã nguồn thuật toán Deep Q-Network (Thuật toán 1 - Dương Quốc Vượng):**<br>• Phân tích kiến trúc mạng nơ-ron sâu `QNetwork` (2 tầng ẩn `[128, 128]`, khởi tạo Kaiming/Xavier).<br>• Cấu trúc bộ đệm kinh nghiệm tái nghiệm `ReplayBuffer` (50,000 transitions, xử lý cờ terminated/truncated).<br>• Giải thuật chiếu tương đối 3 kênh theo góc nhìn Ego (`extract_state`), tự động thích ứng với cao tốc 2..6 làn.<br>• Tầng an toàn chủ động trong `act()`: Action Masking, Safe Lane Filter, bảo toàn chuyển làn và Anti-stall chống chết máy.<br>• Công thức toán học DQN 2013 (mạng đơn không Target Network) và hàm mất mát `MSELoss` trong `learn()`, cắt tỉa gradient.<br>• Vòng lặp huấn luyện Curriculum Learning và bộ 8 bài unit test trong `test_dqn.py`. |
+| [**`dqn/MA_GIA_DQN.md`**](file:///d:/Hoc_Tang_Cuong/docs/thuat_toan/dqn/MA_GIA_DQN.md) | **Mã giả (Pseudocode) thuật toán DQN 2013:**<br>• Trình bày từng bước từ khởi tạo, Warmup Replay Buffer, Curriculum Learning, cập nhật Bellman MSELoss đến lưu Best Checkpoint, kèm bảng ánh xạ trực tiếp sang `dqn_agent.py` và `train_dqn.py`. |
 | [**`dqn/THUAT_TOAN_DQN.md`**](file:///d:/PTAPP/Reinforcement-Learning/docs/thuat_toan/dqn/THUAT_TOAN_DQN.md) | **Tài liệu chuyên sâu về lý thuyết thuật toán Deep Q-Network (DQN 2013):**<br>• Tại sao DQN phù hợp với bài toán xe né vật cản.<br>• Phân tích phạm vi áp dụng (khi nào nên dùng DQN, khi nào không nên dùng).<br>• So sánh chi tiết hiệu năng giữa Tabular Q-learning và DQN.<br>• Kiến trúc mạng nơ-ron (68 đầu vào, 2 tầng ẩn ReLU [128, 128], 5 đầu ra $Q$).<br>• Cơ chế chiếu tương đối 3 kênh thích ứng động cho 2..6 làn đường.<br>• Đặc tả dữ liệu trả về `(obs, reward, terminated, truncated, info, sensors)` chuẩn Gymnasium API.<br>• Hướng dẫn tùy biến kịch bản qua Menu Cài Đặt và tham số dòng lệnh CLI. |
-| [**`ddqn/THUAT_TOAN_DDQN.md`**](file:///d:/PTAPP/Reinforcement-Learning/docs/thuat_toan/ddqn/THUAT_TOAN_DDQN.md) | **Lý thuyết thuật toán Double Dueling DQN (Thuật toán 2 - Ngô Tuấn Anh):**<br>• 3 trụ cột toán học: Kiến trúc Dueling tách nhánh $V(s)$ và $A(s, a)$ (Mean Centering chống không định danh), Double Q-Learning chống Overestimation Bias, và Soft Target Update (Polyak Averaging $\tau = 0.005$).<br>• Sơ đồ kiến trúc mạng `DuelingQNetwork` và bảng so sánh đối sánh Q-Learning vs Double DQN vs Double Dueling DQN.<br>• Hướng dẫn huấn luyện, chạy mô phỏng và kiểm thử. |
-| [**`ddqn/GIAI_THICH_CODE_DDQN.md`**](file:///d:/PTAPP/Reinforcement-Learning/docs/thuat_toan/ddqn/GIAI_THICH_CODE_DDQN.md) | **Giải thích chi tiết mã nguồn Double Dueling DQN (`ddqn_agent.py` & `train_ddqn.py`):**<br>• Phân tích từng dòng code lớp `DuelingQNetwork`, `forward_streams()`, `DoubleDuelingDQNAgent(DQNAgent)`.<br>• Cơ chế `soft_update_target()` tại chỗ và vòng học `learn()` với Huber Loss + Gradient Clipping.<br>• Chi tiết tích hợp `--algo ddqn`, chuyển thuật toán trực tiếp không reset xe trong `run.py` / `view.py` và bộ 6 unit tests trong `test_ddqn.py`. |
+| [**`sarsa/THUAT_TOAN_SARSA.md`**](file:///d:/PTAPP/Reinforcement-Learning/docs/thuat_toan/sarsa/THUAT_TOAN_SARSA.md) | **Lý thuyết thuật toán Episodic Semi-gradient SARSA PyTorch (Thuật toán 2 - Ngô Tuấn Anh):**<br>• Khung mã giả gốc chuẩn sách giáo khoa **Sutton & Barto (2nd Ed., Mục 10.1, trang 244)**.<br>• Mạng nơ-ron PyTorch `22 → 64 → 64 → 5` (`LayerNorm + ReLU`), cập nhật online SGD bán đạo hàm, tự học 100% không luật né viết sẵn, kết quả **100% / 100% / 100%** (0% va chạm, 89.4–99.3 km/h, 1.0–1.1 lần đổi làn/1000m). |
+| [**`sarsa/GIAI_THICH_CODE_SARSA.md`**](file:///d:/PTAPP/Reinforcement-Learning/docs/thuat_toan/sarsa/GIAI_THICH_CODE_SARSA.md) | **Giải thích chi tiết mã nguồn & kịch bản báo cáo Semi-gradient SARSA (`sarsa_agent.py` & `train_sarsa.py`):**<br>• Bảng đối chiếu **1-đối-1 từng dòng** giữa mã giả Sutton & Barto Mục 10.1 và code PyTorch thật.<br>• Phân tích `SarsaNetwork`, 22 đặc trưng liên tục Ego-centric, chứng minh toán học cập nhật bán đạo hàm, 5 unit tests trong `test_sarsa.py` và bộ câu hỏi vặn khi bảo vệ. |
 | [**`dqn/BAO_CAO_TH2.md`**](file:///d:/PTAPP/Reinforcement-Learning/docs/thuat_toan/dqn/BAO_CAO_TH2.md) | **Báo cáo thực hành 2 (NetLogo MARL4AV):**<br>• Thuật toán học tăng cường đa tác nhân (Multi-Agent RL).<br>• Bảng Q-learning cục bộ phân tán.<br>• Phân tích hành vi hợp tác và tránh va chạm giữa các xe tự hành. |
 
 ---
@@ -64,6 +73,7 @@ docs/
 
 | Tên Tài Liệu | Mô Tả Tóm Tắt |
 | :--- | :--- |
+| [**`TIEU_LUAN_DU_AN.md`**](file:///d:/Hoc_Tang_Cuong/docs/bao_cao_thuyet_trinh/TIEU_LUAN_DU_AN.md) | Tiểu luận hoàn chỉnh của dự án ([`.docx`](file:///d:/Hoc_Tang_Cuong/docs/bao_cao_thuyet_trinh/TIEU_LUAN_DU_AN.docx)): gồm tổng quan, mô hình hóa MDP, lý do chọn thuật toán & khung mã giả để trống, kiểm thử & kết quả thực nghiệm. |
 | [**`SLIDE_THUYET_TRINH_BUOI_2.md`**](file:///d:/Hoc_Tang_Cuong/docs/bao_cao_thuyet_trinh/SLIDE_THUYET_TRINH_BUOI_2.md) | Kịch bản trình bày, cấu trúc slide, số liệu thực nghiệm và kết luận phân tích cho buổi báo cáo nhóm trước hội đồng/lớp học. |
 
 ---

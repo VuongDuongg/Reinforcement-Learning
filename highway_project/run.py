@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import random
 from typing import Any
 
 
@@ -31,7 +32,7 @@ def parse_traffic(value: str) -> str:
 
 def main():
     parser = argparse.ArgumentParser(description="Môi trường xe né vật cản và Q-learning / Deep Q-Network.")
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--seed", type=int, default=None, help="Hạt giống ngẫu nhiên (mặc định tự sinh ngẫu nhiên mỗi lần mở)")
     parser.add_argument("--lanes", type=int, choices=range(2, 7), default=3, metavar="2..6", help="Số làn đường cao tốc (2..6, mặc định 3)")
     parser.add_argument(
         "--traffic",
@@ -56,8 +57,13 @@ def main():
     parser.add_argument("--headless", action="store_true", help="Chạy kiểm tra không mở cửa sổ")
     parser.add_argument("--steps", type=int, default=100, help="Số bước tối đa cho chế độ headless")
     parser.add_argument("--screenshot", help="Lưu ảnh PNG giao diện")
-    parser.add_argument("--algo", choices=["auto", "dqn", "ddqn", "q_learning", "reinforce"], default="auto", help="Thuật toán sử dụng (dqn, ddqn = Double Dueling DQN, reinforce = Monte-Carlo Policy-Gradient, q_learning)")
-    parser.add_argument("--model", help="Đường dẫn mô hình (bảng Q hoặc checkpoint .pth)")
+    parser.add_argument(
+        "--algo",
+        choices=["auto", "dqn", "ppo", "sarsa", "reinforce", "double_q", "mc", "q_learning"],
+        default="auto",
+        help="Thuật toán sử dụng (dqn, ppo = PPO-Clip PyTorch, sarsa = Semi-gradient SARSA PyTorch, reinforce = Monte-Carlo Policy-Gradient, double_q = Double Q-learning tuyến tính, mc = On-policy Monte Carlo, q_learning)",
+    )
+    parser.add_argument("--model", help="Đường dẫn mô hình (bảng Q .npz hoặc checkpoint PyTorch .pth của DQN/PPO/SARSA/REINFORCE)")
     parser.add_argument("--auto-reset", action="store_true", help="Agent tự chuyển episode sau 2 giây")
     args = parser.parse_args()
     if args.steps <= 0:
@@ -66,6 +72,7 @@ def main():
         parser.error("--speed phải lớn hơn 0")
     if args.max_speed < args.speed:
         parser.error("--max-speed phải lớn hơn hoặc bằng --speed")
+    initial_seed = args.seed if args.seed is not None else random.SystemRandom().randint(0, 999_999)
     os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
     import tempfile
     os.environ.setdefault("MPLCONFIGDIR", tempfile.gettempdir())
@@ -82,7 +89,10 @@ def main():
     from .gui.motion import MotionBuffer
     from .algorithms.q_agent import DEFAULT_MODEL as DEFAULT_Q_MODEL, QLearningAgent
     from .algorithms.dqn_agent import DEFAULT_MODEL as DEFAULT_DQN_MODEL, DQNAgent
-    from .algorithms.ddqn_agent import DEFAULT_MODEL as DEFAULT_DDQN_MODEL, DoubleDuelingDQNAgent
+    from .algorithms.ppo_agent import DEFAULT_MODEL as DEFAULT_PPO_MODEL, PPOAgent
+    from .algorithms.sarsa_agent import DEFAULT_MODEL as DEFAULT_SARSA_MODEL, SarsaAgent
+    from .algorithms.double_q_agent import DEFAULT_MODEL as DEFAULT_DOUBLE_Q_MODEL, DoubleQLearningAgent
+    from .algorithms.mc_agent import DEFAULT_MODEL as DEFAULT_MC_MODEL, OnPolicyMCAgent
     from .algorithms.reinforce_agent import DEFAULT_MODEL as DEFAULT_REINFORCE_MODEL, ReinforceAgent
     from .gui.view import HighwayView
 
@@ -94,7 +104,7 @@ def main():
     t_min, t_max = traffic_ranges.get(args.traffic_speed, (14.0, 26.5))
 
     env = make_env(
-        seed=args.seed,
+        seed=initial_seed,
         config={
             "lanes_count": args.lanes,
             "vehicles_count": args.traffic,
@@ -117,16 +127,25 @@ def main():
     if algo == "auto":
         if model_path:
             stem_lower = model_path.stem.lower()
-            if "ddqn" in stem_lower or "dueling" in stem_lower:
-                algo = "ddqn"
+            if "ppo" in stem_lower:
+                algo = "ppo"
+            elif "sarsa" in stem_lower:
+                algo = "sarsa"
+            elif "double_q" in stem_lower:
+                algo = "double_q"
+            elif stem_lower.startswith("mc"):
+                algo = "mc"
             else:
                 algo = "dqn" if model_path.suffix in (".pth", ".pt") else "q_learning"
         elif DEFAULT_DQN_MODEL.exists():
             algo = "dqn"
             model_path = DEFAULT_DQN_MODEL
-        elif DEFAULT_DDQN_MODEL.exists():
-            algo = "ddqn"
-            model_path = DEFAULT_DDQN_MODEL
+        elif DEFAULT_PPO_MODEL.exists():
+            algo = "ppo"
+            model_path = DEFAULT_PPO_MODEL
+        elif DEFAULT_SARSA_MODEL.exists():
+            algo = "sarsa"
+            model_path = DEFAULT_SARSA_MODEL
         elif DEFAULT_Q_MODEL.exists():
             algo = "q_learning"
             model_path = DEFAULT_Q_MODEL
@@ -149,16 +168,45 @@ def main():
                     parser.error(f"Chưa có mô hình REINFORCE tại {target_path}. Chạy python -m highway_project.train_reinforce trước.")
                 loaded = ReinforceAgent(deterministic=True)
                 loaded.label = "REINFORCE Monte-Carlo (chưa huấn luyện)"
-        elif target_algo == "ddqn":
-            target_path = custom_path or DEFAULT_DDQN_MODEL
+        elif target_algo == "ppo":
+            target_path = custom_path or DEFAULT_PPO_MODEL
             try:
-                loaded = DoubleDuelingDQNAgent.load(target_path)
+                loaded = PPOAgent.load(target_path)
+            except FileNotFoundError:
+                if strict:
+                    parser.error(f"Chưa có mô hình PPO tại {target_path}. Chạy python -m highway_project.train_ppo trước.")
+                loaded = PPOAgent()
+                loaded.label = "PPO-Clip (PyTorch) chưa huấn luyện · Nguyễn Hồng Thái"
+        elif target_algo == "sarsa":
+            target_path = custom_path or DEFAULT_SARSA_MODEL
+            try:
+                loaded = SarsaAgent.load(target_path)
                 loaded.epsilon = 0.0
             except FileNotFoundError:
                 if strict:
-                    parser.error(f"Chưa có mô hình Double Dueling DQN tại {target_path}. Chạy python -m highway_project.train_ddqn trước.")
-                loaded = DoubleDuelingDQNAgent(epsilon=0.0)
-                loaded.label = "Double Dueling DQN (Ngô Tuấn Anh · chưa huấn luyện)"
+                    parser.error(f"Chưa có mô hình SARSA tại {target_path}. Chạy python -m highway_project.train_sarsa trước.")
+                loaded = SarsaAgent(epsilon=0.0)
+                loaded.label = "Semi-gradient SARSA (Ngô Tuấn Anh · chưa huấn luyện)"
+        elif target_algo == "double_q":
+            target_path = custom_path or DEFAULT_DOUBLE_Q_MODEL
+            try:
+                loaded = DoubleQLearningAgent.load(target_path)
+                loaded.epsilon = 0.0
+            except FileNotFoundError:
+                if strict:
+                    parser.error(f"Chưa có mô hình Double Q-learning tại {target_path}. Chạy python -m highway_project.train_double_q trước.")
+                loaded = DoubleQLearningAgent(epsilon=0.0)
+                loaded.label = "Double Q-learning · chưa huấn luyện"
+        elif target_algo == "mc":
+            target_path = custom_path or DEFAULT_MC_MODEL
+            try:
+                loaded = OnPolicyMCAgent.load(target_path)
+            except FileNotFoundError:
+                if strict:
+                    parser.error(f"Chưa có mô hình MC tại {target_path}. Chạy python -m highway_project.train_mc trước.")
+                loaded = OnPolicyMCAgent()
+                loaded.label = "On-policy Monte Carlo · Sơn · chưa huấn luyện"
+            loaded.greedy = True  # demo: luôn chọn A* thay vì lấy mẫu π
         elif target_algo == "dqn":
             target_path = custom_path or DEFAULT_DQN_MODEL
             try:
@@ -186,7 +234,7 @@ def main():
     agent = build_agent(algo, model_path, strict=(args.mode == "agent" and args.headless))
 
     motion = MotionBuffer()
-    seed, episode, mode = args.seed, 0, args.mode
+    seed, episode, mode = initial_seed, 0, args.mode
     view = None
     try:
         view = HighwayView(headless=args.headless)
@@ -380,13 +428,20 @@ def main():
                             agent.reset(seed=seed)
                             pending_action = 1
                             view.show_toast("Chế độ: AI tự lái (DQN)")
-                        elif clicked == "menu_mode_ddqn":
-                            algo = "ddqn"
-                            agent = build_agent("ddqn")
+                        elif clicked == "menu_mode_ppo":
+                            algo = "ppo"
+                            agent = build_agent("ppo")
                             mode = "agent"
                             agent.reset(seed=seed)
                             pending_action = 1
-                            view.show_toast("Chế độ: AI tự lái (Double Dueling DQN)")
+                            view.show_toast("Chế độ: AI tự lái (PPO-Clip · Thái)")
+                        elif clicked == "menu_mode_sarsa":
+                            algo = "sarsa"
+                            agent = build_agent("sarsa")
+                            mode = "agent"
+                            agent.reset(seed=seed)
+                            pending_action = 1
+                            view.show_toast("Chế độ: AI tự lái (Semi-gradient SARSA)")
                         elif clicked == "menu_mode_reinforce":
                             algo = "reinforce"
                             agent = build_agent("reinforce")
@@ -484,8 +539,14 @@ def main():
                     if view:
                         if algo == "reinforce":
                             ai_name = "REINFORCE Monte-Carlo"
-                        elif algo == "ddqn":
-                            ai_name = "Double Dueling DQN"
+                        elif algo == "ppo":
+                            ai_name = "PPO-Clip (Thái)"
+                        elif algo == "sarsa":
+                            ai_name = "SARSA"
+                        elif algo == "double_q":
+                            ai_name = "Double Q-learning"
+                        elif algo == "mc":
+                            ai_name = "On-policy MC"
                         elif algo == "dqn":
                             ai_name = "DQN"
                         else:

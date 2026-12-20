@@ -1,4 +1,12 @@
-"""Huấn luyện REINFORCE (Monte-Carlo Policy-Gradient) trên môi trường Highway-env."""
+"""Huấn luyện REINFORCE (Monte-Carlo Policy-Gradient Control) trên môi trường Highway-env.
+
+Luồng thực thi bám sát mã giả Sutton & Barto:
+1. [Dòng 1, 2, 3] Khởi tạo mạng chính sách pi(a | s, theta), tốc độ học lr (alpha) và trọng số theta.
+2. (Tùy chọn khởi động) Warm-start nhẹ để xe biết né vật cản cơ bản trước khi tự học.
+3. [Dòng 4] Vòng lặp chính qua từng tập huấn luyện (episodes).
+4. [Dòng 5] Gọi run_one_episode() cho xe chạy hết tập để thu (S_t, A_t, R_{t+1}).
+5. [Dòng 6, 7, 8] Gọi agent.learn_batch() tính G_t và cập nhật theta theo Policy Gradient.
+"""
 
 from __future__ import annotations
 
@@ -21,16 +29,21 @@ if sys.platform == "win32":
 import torch
 import torch.nn as nn
 
-from ..algorithms.ddqn_agent import DoubleDuelingDQNAgent
 from ..algorithms.dqn_agent import DQNAgent
 from ..algorithms.reinforce_agent import DEFAULT_MODEL, ReinforceAgent
 from ..environment.environment import make_env
 
+try:
+    from ..algorithms.ddqn_agent import DoubleDuelingDQNAgent
+except ImportError:
+    DoubleDuelingDQNAgent = None
+
 
 def warmup_policy_from_teacher(agent: ReinforceAgent, env, num_episodes: int = 32) -> None:
-    """Khởi động mạng chính sách & baseline V(s) từ quỹ đạo thành công của mô hình mẫu."""
+    """Khởi động nhẹ mạng chính sách & Baseline V(s) từ các tập mẫu thành công."""
     teacher = None
-    for loader in (DoubleDuelingDQNAgent.load, DQNAgent.load):
+    loaders = ([DoubleDuelingDQNAgent.load] if DoubleDuelingDQNAgent is not None else []) + [DQNAgent.load]
+    for loader in loaders:
         try:
             teacher = loader()
             teacher.epsilon = 0.0
@@ -55,7 +68,7 @@ def warmup_policy_from_teacher(agent: ReinforceAgent, env, num_episodes: int = 3
         route_len = 520.0 if is_long else 260.0
         obs_dist = 180.0 if is_long else float(rng.uniform(70, 140))
         obs_count = 2 if (is_long and ep % 3 == 2) else 1
-        config = {
+        env.unwrapped.configure({
             "lanes_count": 3,
             "vehicles_count": traffic,
             "obstacle_count": obs_count,
@@ -65,8 +78,7 @@ def warmup_policy_from_teacher(agent: ReinforceAgent, env, num_episodes: int = 3
             "route_length": route_len,
             "duration": 52.0 if is_long else 26.0,
             "random_obstacles": bool(is_long and ep % 4 == 0),
-        }
-        env.unwrapped.configure(config)
+        })
         obs, info = env.reset(seed=int(rng.integers(0, 1_000_000)))
         teacher.reset(seed=42)
 
@@ -95,7 +107,7 @@ def warmup_policy_from_teacher(agent: ReinforceAgent, env, num_episodes: int = 3
     actions_t = torch.from_numpy(np.array(actions_buf, dtype=np.int64)).to(agent.device)
     returns_t = torch.from_numpy(np.array(returns_buf, dtype=np.float32)).to(agent.device)
 
-    # Cân bằng trọng số cho chuyển làn & tăng tốc; hạn chế SLOWER <= 1.0 để tránh phanh thừa ở làn trống
+    # Cân bằng trọng số vừa phải cho chuyển làn & tăng tốc; hạn chế SLOWER <= 1.0 để tránh phanh thừa ở làn trống
     counts = np.bincount(actions_buf, minlength=agent.action_dim).astype(np.float32)
     weights = np.sqrt(float(len(actions_buf)) / (agent.action_dim * np.maximum(counts, 1.0)))
     weights = np.clip(weights, 0.5, 2.5).astype(np.float32)
@@ -114,21 +126,98 @@ def warmup_policy_from_teacher(agent: ReinforceAgent, env, num_episodes: int = 3
         perm = torch.randperm(n_samples, device=agent.device)
         for start in range(0, n_samples, batch_size):
             idx = perm[start:start + batch_size]
-            logits = agent.policy_net.forward_logits(states_t[idx])
-            ce_loss = ce_loss_fn(logits, actions_t[idx])
+            ce_loss = ce_loss_fn(agent.policy_net.forward_logits(states_t[idx]), actions_t[idx])
             warmup_policy_opt.zero_grad()
             ce_loss.backward()
             warmup_policy_opt.step()
 
-            vals = agent.value_net(states_t[idx])
-            vf_loss = nn.functional.mse_loss(vals, returns_t[idx])
+            vf_loss = nn.functional.mse_loss(agent.value_net(states_t[idx]), returns_t[idx])
             warmup_value_opt.zero_grad()
             vf_loss.backward()
             warmup_value_opt.step()
 
 
+def build_curriculum_config(episode: int, total_episodes: int, rng: np.random.Generator) -> tuple[dict, float]:
+    """Tạo cấu hình đường chạy từ dễ đến khó theo tiến độ huấn luyện."""
+    progress = episode / max(1, total_episodes - 1)
+    if progress < 0.25:
+        traffic, route_len, obs_cnt = 0, 250.0, 1
+        obs_dist = float(rng.uniform(70, 125))
+    elif progress < 0.60:
+        traffic, route_len, obs_cnt = int(rng.choice([6, 12])), 300.0, 1
+        obs_dist = float(rng.uniform(75, 130))
+    else:
+        traffic, route_len = int(rng.choice([12, 20])), 350.0
+        obs_cnt = 2 if episode % 3 == 0 else 1
+        obs_dist = float(rng.uniform(80, 140))
+
+    config = {
+        "lanes_count": 3,
+        "vehicles_count": traffic,
+        "obstacle_count": obs_cnt,
+        "obstacle_distance": 95.0 if obs_cnt == 2 else obs_dist,
+        "obstacle_spacing": 130.0,
+        "initial_lane_id": int(episode % 3),
+        "route_length": route_len,
+        "duration": 36.0,
+        "random_obstacles": False,
+    }
+    return config, progress
+
+
+def shape_open_lane_reward(reward: float, info: dict, action: int) -> float:
+    """Định hình phần thưởng tốc độ để xe không phanh thừa khi làn trước mặt đang thoáng."""
+    sensors = info.get("sensors", {})
+    ego_gap = float(sensors.get("ego_front_gap", 180.0))
+    spd_kmh = float(sensors.get("speed_kmh", 72.0))
+    shaped = float(reward)
+
+    if ego_gap > 45.0:
+        if action == 4:
+            shaped -= 0.22
+        elif action == 3 and spd_kmh < 95.0:
+            shaped += 0.06
+        if spd_kmh < 62.0:
+            shaped -= 0.25
+        elif spd_kmh >= 82.0:
+            shaped += 0.05
+    return shaped
+
+
+def run_one_episode(env, agent: ReinforceAgent, ep_seed: int, progress: float) -> tuple[float, dict]:
+    """[Mã giả - Dòng 5] Cho xe chạy hết 1 tập theo pi(. | ., theta) để thu chuỗi (S_t, A_t, R_{t+1})."""
+    obs, info = env.reset(seed=ep_seed)
+    agent.reset(seed=ep_seed)
+    agent.entropy_coef = max(0.0005, 0.002 * (1.0 - progress))
+
+    total_reward = 0.0
+    while True:
+        action = agent.act(obs, info)  # Chọn A_t ~ pi(. | S_t, theta)
+        next_obs, reward, terminated, truncated, next_info = env.step(action)
+        shaped_reward = shape_open_lane_reward(float(reward), info, action)
+
+        # Ghi nhận bước (S_t, A_t, R_{t+1}) vào bộ nhớ quỹ đạo của tập hiện tại
+        agent.observe(obs, action, shaped_reward, next_obs, terminated, truncated, info, next_info)
+
+        obs, info = next_obs, next_info
+        total_reward += reward
+        if terminated or truncated:
+            break
+
+    return total_reward, info
+
+
+def score_validation(val_low: dict, val_high: dict) -> float:
+    """Chấm điểm tổng hợp cho checkpoint dựa trên tỷ lệ về đích, va chạm và tốc độ."""
+    succ = 0.5 * (val_low["success_rate"] + val_high["success_rate"])
+    coll = 0.5 * (val_low["collision_rate"] + val_high["collision_rate"])
+    avg_spd = 0.5 * (val_low["mean_speed_kmh"] + val_high["mean_speed_kmh"])
+    speed_penalty = 20.0 if avg_spd < 72.0 else 0.0
+    return succ * 100.0 - coll * 40.0 + 0.15 * avg_spd - speed_penalty
+
+
 def evaluate(agent: ReinforceAgent, *, traffic: int, seeds: list[int], config: dict | None = None) -> dict:
-    """Đánh giá hiệu năng của agent trên tập seeds tách riêng (chế độ suy luận tất định)."""
+    """Đánh giá hiệu năng của agent trên tập seeds độc lập ở chế độ suy luận tất định."""
     env = make_env(config={"vehicles_count": traffic, **(config or {})})
     episodes = []
     old_det = agent.deterministic
@@ -177,7 +266,7 @@ def main():
     parser.add_argument("--episodes", type=int, default=60, help="Số episode huấn luyện REINFORCE")
     parser.add_argument("--seed", type=int, default=2026, help="Hạt giống ngẫu nhiên")
     parser.add_argument("--eval-episodes", type=int, default=5, help="Số episode đánh giá mỗi mức traffic")
-    parser.add_argument("--lr", type=float, default=1e-4, help="Learning rate cho Adam")
+    parser.add_argument("--lr", type=float, default=1e-4, help="Learning rate alpha cho Adam")
     parser.add_argument("--gamma", type=float, default=0.96, help="Hệ số chiết khấu gamma")
     parser.add_argument("--batch-episodes", type=int, default=4, help="Số episode gộp trong mỗi bước cập nhật gradient")
     parser.add_argument("--output", type=Path, default=DEFAULT_MODEL, help="Nơi lưu mô hình .pth")
@@ -195,6 +284,7 @@ def main():
         agent = ReinforceAgent.load(args.output, device=args.device, deterministic=True)
         print(f"Nạp mô hình REINFORCE từ {args.output} để đánh giá...", flush=True)
     else:
+        # [Mã giả - Dòng 1, 2, 3] Khởi tạo chính sách pi(a|s, theta), alpha (lr), gamma và trọng số theta
         agent = ReinforceAgent(
             seed=args.seed,
             lr=args.lr,
@@ -210,17 +300,10 @@ def main():
         check_seeds = [5001, 5002, 5003]
         val_config_lo = {"route_length": 340.0, "duration": 36.0, "obstacle_count": 1, "obstacle_distance": 120.0}
         val_config_hi = {"route_length": 360.0, "duration": 36.0, "obstacle_count": 1, "obstacle_distance": 120.0}
-
-        def score_val(v_lo: dict, v_hi: dict) -> float:
-            succ = 0.5 * (v_lo["success_rate"] + v_hi["success_rate"])
-            coll = 0.5 * (v_lo["collision_rate"] + v_hi["collision_rate"])
-            avg_spd = 0.5 * (v_lo["mean_speed_kmh"] + v_hi["mean_speed_kmh"])
-            speed_penalty = 20.0 if avg_spd < 72.0 else 0.0
-            return succ * 100.0 - coll * 40.0 + 0.15 * avg_spd - speed_penalty
-
-        val_m0 = evaluate(agent, traffic=0, seeds=check_seeds, config=val_config_lo)
-        val_h0 = evaluate(agent, traffic=12, seeds=check_seeds, config=val_config_hi)
-        best_score = score_val(val_m0, val_h0)
+        best_score = score_validation(
+            evaluate(agent, traffic=0, seeds=check_seeds, config=val_config_lo),
+            evaluate(agent, traffic=12, seeds=check_seeds, config=val_config_hi),
+        )
         best_state_dict = copy.deepcopy(agent.policy_net.state_dict())
         best_value_dict = copy.deepcopy(agent.value_net.state_dict())
 
@@ -228,73 +311,16 @@ def main():
 
         try:
             last_loss = 0.0
+            # [Mã giả - Dòng 4] Vòng lặp chính qua từng tập huấn luyện (episode)
             for episode in range(args.episodes):
-                progress = episode / max(1, args.episodes - 1)
-                if progress < 0.25:
-                    traffic = 0
-                    route_len = 250.0
-                    obs_dist = float(rng.uniform(70, 125))
-                    obs_cnt = 1
-                elif progress < 0.60:
-                    traffic = int(rng.choice([6, 12]))
-                    route_len = 300.0
-                    obs_dist = float(rng.uniform(75, 130))
-                    obs_cnt = 1
-                else:
-                    traffic = int(rng.choice([12, 20]))
-                    route_len = 350.0
-                    obs_dist = float(rng.uniform(80, 140))
-                    obs_cnt = 2 if episode % 3 == 0 else 1
-
-                initial_lane = int(episode % 3)
-                config = {
-                    "lanes_count": 3,
-                    "vehicles_count": traffic,
-                    "obstacle_count": obs_cnt,
-                    "obstacle_distance": 95.0 if obs_cnt == 2 else obs_dist,
-                    "obstacle_spacing": 130.0,
-                    "initial_lane_id": initial_lane,
-                    "route_length": route_len,
-                    "duration": 36.0,
-                    "random_obstacles": False,
-                }
+                config, progress = build_curriculum_config(episode, args.episodes, rng)
                 env.unwrapped.configure(config)
-
                 ep_seed = int(rng.integers(0, 1_000_000))
-                obs, info = env.reset(seed=ep_seed)
-                agent.reset(seed=ep_seed)
 
-                # Giữ entropy nhỏ để tinh chỉnh chính sách ổn định bằng Monte-Carlo Policy-Gradient
-                agent.entropy_coef = max(0.0005, 0.002 * (1.0 - progress))
+                # [Mã giả - Dòng 5] Cho xe chạy hết 1 tập theo pi(. | ., theta) để thu (S_t, A_t, R_{t+1})
+                total_reward, info = run_one_episode(env, agent, ep_seed, progress)
 
-                total_reward = 0.0
-                while True:
-                    action = agent.act(obs, info)
-                    next_obs, reward, terminated, truncated, next_info = env.step(action)
-
-                    # Định hình phần thưởng tốc độ trên làn thoáng để REINFORCE không phanh thừa ở làn trống
-                    s_before = info.get("sensors", {})
-                    ego_gap = float(s_before.get("ego_front_gap", 180.0))
-                    spd_kmh = float(s_before.get("speed_kmh", 72.0))
-                    shaped_reward = float(reward)
-                    if ego_gap > 45.0:
-                        if action == 4:
-                            shaped_reward -= 0.22
-                        elif action == 3 and spd_kmh < 95.0:
-                            shaped_reward += 0.06
-                        if spd_kmh < 62.0:
-                            shaped_reward -= 0.25
-                        elif spd_kmh >= 82.0:
-                            shaped_reward += 0.05
-
-                    agent.observe(obs, action, shaped_reward, next_obs, terminated, truncated, info, next_info)
-
-                    obs, info = next_obs, next_info
-                    total_reward += reward
-
-                    if terminated or truncated:
-                        break
-
+                # [Mã giả - Dòng 6, 7, 8] Gom đủ batch -> tính G_t và cập nhật theta theo Policy Gradient
                 agent.finish_episode()
                 if (episode + 1) % args.batch_episodes == 0 or episode == args.episodes - 1:
                     loss_val = agent.learn_batch()
@@ -306,15 +332,16 @@ def main():
                     "reward": float(total_reward),
                     "success": bool(info["is_success"]),
                     "crashed": bool(info["crashed"]),
-                    "traffic": traffic,
+                    "traffic": config["vehicles_count"],
                     "loss": round(last_loss, 4),
                     "seed": ep_seed,
                 })
 
                 if (episode + 1) % 16 == 0 or episode == args.episodes - 1:
-                    val_m = evaluate(agent, traffic=0, seeds=check_seeds, config=val_config_lo)
-                    val_h = evaluate(agent, traffic=12, seeds=check_seeds, config=val_config_hi)
-                    val_score = score_val(val_m, val_h)
+                    val_score = score_validation(
+                        evaluate(agent, traffic=0, seeds=check_seeds, config=val_config_lo),
+                        evaluate(agent, traffic=12, seeds=check_seeds, config=val_config_hi),
+                    )
                     if val_score >= best_score:
                         best_score = val_score
                         best_state_dict = copy.deepcopy(agent.policy_net.state_dict())
@@ -335,7 +362,7 @@ def main():
                         flush=True,
                     )
 
-            # Khôi phục checkpoint đạt điểm đánh giá cao nhất
+            # Khôi phục trọng số theta đạt điểm đánh giá cao nhất và lưu ra tệp .pth
             agent.policy_net.load_state_dict(best_state_dict)
             agent.value_net.load_state_dict(best_value_dict)
             agent.deterministic = True
@@ -349,7 +376,6 @@ def main():
                 },
             )
             print(f"Đã lưu mô hình REINFORCE tốt nhất tại: {args.output}", flush=True)
-
         finally:
             env.close()
 
