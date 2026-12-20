@@ -26,6 +26,8 @@ docs/
 │       ├── GIAI_THICH_CODE_SARSA.md      # Giải thích từng dòng code khớp 1-đối-1 mã giả & kịch bản báo cáo
 │       └── GIAI_THICH_CODE_SARSA.docx    # Bản Word giải thích code & kịch bản báo cáo Semi-gradient SARSA
 ├── bao_cao_thuyet_trinh/          # 3. SLIDE BÁO CÁO & THUYẾT TRÌNH
+│   ├── TIEU_LUAN_DU_AN.md                # Tiểu luận tổng hợp dự án (MDP + Thuật toán + Thực nghiệm, để trống mã giả)
+│   ├── TIEU_LUAN_DU_AN.docx              # Bản Word tiểu luận sẵn sàng tự bổ sung mã giả & in nộp
 │   └── SLIDE_THUYET_TRINH_BUOI_2.md      # Đề cương & nội dung slide thuyết trình nhóm buổi 2
 ├── hinh_anh/                      # 4. HÌNH ẢNH GIAO DIỆN & MINH HỌA KẾT QUẢ
 │   ├── preview_main_view.png             # Ảnh giao diện chính tinh gọn 4 nút điều khiển
@@ -71,6 +73,7 @@ docs/
 
 | Tên Tài Liệu | Mô Tả Tóm Tắt |
 | :--- | :--- |
+| [**`TIEU_LUAN_DU_AN.md`**](file:///d:/Hoc_Tang_Cuong/docs/bao_cao_thuyet_trinh/TIEU_LUAN_DU_AN.md) | Tiểu luận hoàn chỉnh của dự án ([`.docx`](file:///d:/Hoc_Tang_Cuong/docs/bao_cao_thuyet_trinh/TIEU_LUAN_DU_AN.docx)): gồm tổng quan, mô hình hóa MDP, lý do chọn thuật toán & khung mã giả để trống, kiểm thử & kết quả thực nghiệm. |
 | [**`SLIDE_THUYET_TRINH_BUOI_2.md`**](file:///d:/Hoc_Tang_Cuong/docs/bao_cao_thuyet_trinh/SLIDE_THUYET_TRINH_BUOI_2.md) | Kịch bản trình bày, cấu trúc slide, số liệu thực nghiệm và kết luận phân tích cho buổi báo cáo nhóm trước hội đồng/lớp học. |
 
 ---
