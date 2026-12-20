@@ -96,17 +96,17 @@ class HighwayView:
         # ---------------------------------------------------------
         # 1. TIÊU ĐỀ CHÍNH & HUY HIỆU TRẠNG THÁI (HEADER)
         # ---------------------------------------------------------
-        is_baseline = "BASELINE" in str(agent_label).upper() or "RULE" in str(agent_label).upper()
+        is_reinforce = "REINFORCE" in str(agent_label).upper() or "MONTE-CARLO POLICY" in str(agent_label).upper()
         is_ppo = "PPO" in str(agent_label).upper()
         is_sarsa = "SARSA" in str(agent_label).upper()
-        is_dqn = ("DQN" in str(agent_label).upper()) and not is_sarsa
         is_double_q = "DOUBLE Q" in str(agent_label).upper()
-        is_mc = "MONTE CARLO" in str(agent_label).upper()
-        if is_ppo:
+        is_mc = ("MONTE CARLO" in str(agent_label).upper()) and not is_reinforce
+        is_dqn = ("DQN" in str(agent_label).upper()) and not is_sarsa
+        if is_reinforce:
+            header_algo = "REINFORCE (MONTE-CARLO)"
+        elif is_ppo:
             header_algo = "PPO-CLIP (NGUYỄN HỒNG THÁI)"
             pygame.display.set_caption("Học Tăng Cường | Điều Khiển Xe Tự Hành Né Vật Cản Cao Tốc (PPO-Clip · Nguyễn Hồng Thái)")
-        elif is_baseline:
-            header_algo = "RULE-BASED BASELINE"
         elif is_sarsa:
             header_algo = "SEMI-GRADIENT SARSA (PYTORCH)"
         elif is_double_q:
@@ -120,10 +120,10 @@ class HighwayView:
         self.text(f"RL / GYMNASIUM HIGHWAY-ENV  ·  {header_algo}", 38, 16, 12, MINT)
         self.text(f"Cao tốc {lanes_count} làn · Né chướng ngại vật tự động", 36, 34, 30)
 
-        if is_ppo:
+        if is_reinforce:
+            algo_title = "REINFORCE (Monte-Carlo Policy-Gradient)"
+        elif is_ppo:
             algo_title = "PPO-Clip (PyTorch · Nguyễn Hồng Thái)"
-        elif is_baseline:
-            algo_title = "Rule-based Baseline (Tập luật Heuristic)"
         elif is_sarsa:
             algo_title = "Semi-gradient SARSA (PyTorch · Ngô Tuấn Anh)"
         elif is_double_q:
@@ -299,10 +299,10 @@ class HighwayView:
         self.text("QUYẾT ĐỊNH & TRẠNG THÁI AI", 666, panel_y + 8, 12, MUTED)
         if mode == "keyboard":
             mode_display = "BÀN PHÍM (TỰ LÁI)"
+        elif is_reinforce:
+            mode_display = "REINFORCE (Monte-Carlo)"
         elif is_ppo:
             mode_display = "PPO-Clip (Nguyễn Hồng Thái)"
-        elif is_baseline:
-            mode_display = "Rule-based Baseline"
         elif is_sarsa:
             mode_display = "Semi-gradient SARSA"
         elif is_double_q:
@@ -336,7 +336,14 @@ class HighwayView:
         # 5. THANH ĐIỀU KHIỂN CHÍNH GỌN GÀNG (MAIN VIEW - CHỈ 4 NÚT)
         # ---------------------------------------------------------
         pause_label = "Space · Tiếp tục" if paused else "Space · Tạm dừng"
-        ai_short = "PPO" if is_ppo else ("Baseline" if is_baseline else ("SARSA" if is_sarsa else ("Double Q" if is_double_q else ("MC" if is_mc else ("DQN" if is_dqn else "Q-Learn")))))
+        ai_short = (
+            "REINFORCE" if is_reinforce
+            else ("PPO" if is_ppo
+            else ("SARSA" if is_sarsa
+            else ("Double Q" if is_double_q
+            else ("MC" if is_mc
+            else ("DQN" if is_dqn else "Q-Learn")))))
+        )
         mode_btn_label = f"Tab · AI: {ai_short}" if mode == "agent" else "Tab · Lái: Phím"
 
         main_buttons = [
@@ -517,7 +524,7 @@ class HighwayView:
                 ("menu_mode_agent", "DQN (PyTorch)", modal_rect.x + 28, sec5_y + 22, 174, mode == "agent" and is_dqn),
                 ("menu_mode_ppo", "PPO-Clip (Thái)", modal_rect.x + 210, sec5_y + 22, 174, mode == "agent" and is_ppo),
                 ("menu_mode_sarsa", "SARSA (PyTorch)", modal_rect.x + 392, sec5_y + 22, 174, mode == "agent" and is_sarsa),
-                ("menu_mode_baseline", "Baseline (Luật)", modal_rect.x + 574, sec5_y + 22, 174, mode == "agent" and is_baseline),
+                ("menu_mode_reinforce", "REINFORCE (MC-PG)", modal_rect.x + 574, sec5_y + 22, 174, mode == "agent" and is_reinforce),
                 ("menu_mode_keyboard", "Bàn phím (Tự lái)", modal_rect.x + 756, sec5_y + 22, 174, mode == "keyboard"),
             ]
             for btn_key, m_lbl, mx, my, mw, is_active in mode_opts:

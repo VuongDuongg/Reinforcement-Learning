@@ -52,11 +52,31 @@ body.overview{overflow:auto;background:#e9edf2}body.overview #stage{position:sta
 <p>Ưu tiên: <strong>baseline → DQN → Double Dueling DQN → PPO</strong>.</p>
 <p><strong>Phân công thuật toán:</strong> Vượng — DQN; Tuấn Anh — Double Dueling DQN; Thái — PPO; Sỹ — baseline/đánh giá. <strong>Lê Tuấn Khanh chỉ phụ trách môi trường.</strong></p>
 <p>SAC rời rạc là hướng mở rộng nếu còn thời gian; không bắt buộc trong bản thử này.</p></article></section><section class="slide" id="slide-13" aria-label="Trang 13"><header><span>03 · THUẬT TOÁN ĐỀ XUẤT</span><span>13 / 18</span></header><article><h2>3.1. Mã giả: baseline và Q-learning</h2>
-<p><strong>Baseline dự kiến</strong> — quy tắc đối chiếu, không phải học:</p>
-<pre><code>1. Quan sát xe/vật cản phía trước và khoảng trống hai bên.
-2. Nếu đang đổi làn: tiếp tục hoàn thành lần đổi làn đó.
-3. Nếu phía trước bị cản: đổi sang làn đủ trống; nếu không có thì giảm tốc.
-4. Nếu đường thoáng: giữ hoặc tăng tốc tới mức mong muốn.</code></pre>
+<p><strong>Baseline (Rule-based Heuristic)</strong> — máy trạng thái FSM kết hợp mô hình IDM và giải thuật MOBIL:</p>
+<pre style="font-size: 14px; line-height: 1.35; margin: 10px 0; padding: 12px 18px;"><code>Hàm Tính_Gia_Tốc_IDM(v, s, Δv):
+    khoảng_cách_an_toàn s* = 5.0m + max(0, v * 1.2s + (v * Δv) / (2 * sqrt(2.5 * 2.0)))
+    TRẢ VỀ gia_tốc = 2.5 * [ 1 - (v / 26.5)^4 - (s* / s)^2 ]
+
+Hàm Đánh_Giá_Đổi_Làn_MOBIL(làn_cũ, làn_mới):
+    NẾU khoảng_trống_làn_mới &lt; 18m phía trước HOẶC &lt; 14m phía sau THÌ TRẢ VỀ SAI
+    NẾU gia_tốc_xe_sau_khi_mình_vào_làn &lt; -4.0 m/s² (xe sau bị phanh gấp) THÌ TRẢ VỀ SAI
+    lợi_ích = gia_tốc_làn_mới - gia_tốc_làn_cũ + ưu_tiên_vượt_trái(0.15)
+    TRẢ VỀ (lợi_ích &gt; 0.2 m/s²)
+
+Hàm Chọn_Hành_Động(cảm_biến):
+    1. NẾU đang_chuyển_làn_dở_dang THÌ TRẢ VỀ GIỮ_NGUYÊN (Action 1)
+    2. NGUY CẤP (s &lt; 12m HOẶC thời_gian_va_chạm &lt; 1.4s):
+       - NẾU Đánh_Giá_Đổi_Làn_MOBIL(làn_trái) == ĐÚNG THÌ TRẢ VỀ RẼ_TRÁI (Action 0)
+       - NẾU Đánh_Giá_Đổi_Làn_MOBIL(làn_phải) == ĐÚNG THÌ TRẢ VỀ RẼ_PHẢI (Action 2)
+       - NGƯỢC LẠI: TRẢ VỀ PHANH_KHẨN_CẤP (Action 4)
+    3. XÉT VƯỢT XE (s &lt; 45m HOẶC thời_gian_va_chạm &lt; 3.8s):
+       - NẾU Đánh_Giá_Đổi_Làn_MOBIL(làn_trái) == ĐÚNG THÌ TRẢ VỀ RẼ_TRÁI (Action 0)
+       - NẾU Đánh_Giá_Đổi_Làn_MOBIL(làn_phải) == ĐÚNG THÌ TRẢ VỀ RẼ_PHẢI (Action 2)
+    4. BÁM ĐUÔI AN TOÀN (s &lt; 60m):
+       - gia_tốc = Tính_Gia_Tốc_IDM(v, s, Δv)
+       - NẾU gia_tốc &lt; -0.4 m/s² THÌ TRẢ VỀ RÀ_PHANH_GIẢM_TỐC (Action 4)
+       - NẾU gia_tốc &gt; 0.6 m/s² VÀ v &lt; 95 km/h THÌ TRẢ VỀ TĂNG_TỐC (Action 3)
+    5. TUẦN HÀNH TỰ DO: NẾU v &lt; 95 km/h THÌ TRẢ VỀ TĂNG_TỐC (Action 3); NGƯỢC LẠI TRẢ VỀ GIỮ_NGUYÊN (1)</code></pre>
 <p><strong>Q-learning</strong> — trạng thái cảm biến đã chia nhóm:</p>
 <pre><code>1. Tạo bảng điểm Q cho từng tình huống và hành động, ban đầu bằng 0.
 2. Bắt đầu lượt chạy; quan sát tình huống hiện tại.

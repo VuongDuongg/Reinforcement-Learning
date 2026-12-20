@@ -90,12 +90,12 @@ def evaluate_agent(agent_name: str, agent, env, episodes: int = 20, seed_start: 
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Đánh giá đối sánh Baseline và các thuật toán RL")
+    parser = argparse.ArgumentParser(description="Đánh giá đối sánh các thuật toán RL (REINFORCE, DQN, DDQN, Q-Learning)")
     parser.add_argument("--episodes", type=int, default=20, help="Số episodes đánh giá cho mỗi thuật toán (mặc định 20)")
     parser.add_argument("--lanes", type=int, default=3, help="Số làn đường (mặc định 3)")
     parser.add_argument("--traffic", default="normal", help="Mật độ xe (sparse, normal, dense, none)")
     parser.add_argument("--obstacles", type=int, default=1, help="Số vật cản xe hỏng (mặc định 1)")
-    parser.add_argument("--algorithms", nargs="+", default=["baseline", "dqn", "ddqn", "q_learning"],
+    parser.add_argument("--algorithms", nargs="+", default=["reinforce", "dqn", "ddqn", "q_learning"],
                         help="Danh sách thuật toán cần đánh giá")
     args = parser.parse_args()
 
@@ -103,7 +103,7 @@ def main():
     os.environ["SDL_AUDIODRIVER"] = "dummy"
 
     from highway_project.environment.environment import make_env
-    from highway_project.algorithms.baseline_agent import RuleBasedAgent
+    from highway_project.algorithms.reinforce_agent import ReinforceAgent, DEFAULT_MODEL as DEFAULT_REINFORCE_MODEL
     from highway_project.algorithms.dqn_agent import DQNAgent, DEFAULT_MODEL as DEFAULT_DQN_MODEL
     from highway_project.algorithms.ddqn_agent import DoubleDuelingDQNAgent, DEFAULT_MODEL as DEFAULT_DDQN_MODEL
     from highway_project.algorithms.q_agent import QLearningAgent, DEFAULT_MODEL as DEFAULT_Q_MODEL
@@ -128,9 +128,13 @@ def main():
         algo_lower = algo.lower()
         print(f"\n[+] Đang chạy kiểm thử đối sánh: {algo_lower.upper()}...")
         try:
-            if algo_lower in ("baseline", "rule", "rule_based"):
-                agent = RuleBasedAgent()
-                display_name = "Rule-based Baseline"
+            if algo_lower in ("reinforce", "mc", "monte_carlo"):
+                if DEFAULT_REINFORCE_MODEL.exists():
+                    agent = ReinforceAgent.load(DEFAULT_REINFORCE_MODEL, deterministic=True)
+                    display_name = "REINFORCE (Đã huấn luyện)"
+                else:
+                    agent = ReinforceAgent(deterministic=True)
+                    display_name = "REINFORCE (Chưa huấn luyện)"
             elif algo_lower == "dqn":
                 if DEFAULT_DQN_MODEL.exists():
                     agent = DQNAgent.load(DEFAULT_DQN_MODEL)
@@ -191,11 +195,6 @@ def main():
     comparison_file = RESULTS_DIR / "benchmark_comparison.json"
     comparison_file.write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"\n[✓] Đã lưu kết quả đối sánh tại: {comparison_file}")
-
-    if "baseline" in results:
-        baseline_file = RESULTS_DIR / "baseline_report.json"
-        baseline_file.write_text(json.dumps(results["baseline"], indent=2, ensure_ascii=False), encoding="utf-8")
-        print(f"[✓] Đã lưu báo cáo Baseline riêng tại: {baseline_file}")
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0"
 if not exist ".venv-highway\Scripts\python.exe" goto missing
 echo =========================================================================
-echo   TIEN HANH DANH GIA DOI SANH (BENCHMARKING) BASELINE VA CAC THUAT TOAN
+echo   TIEN HANH DANH GIA DOI SANH CAC THUAT TOAN RL (REINFORCE, DQN, DDQN)
 echo =========================================================================
 echo.
 ".venv-highway\Scripts\python.exe" -m highway_project.training.benchmark_all --episodes 15

@@ -57,8 +57,13 @@ def main():
     parser.add_argument("--headless", action="store_true", help="Chạy kiểm tra không mở cửa sổ")
     parser.add_argument("--steps", type=int, default=100, help="Số bước tối đa cho chế độ headless")
     parser.add_argument("--screenshot", help="Lưu ảnh PNG giao diện")
-    parser.add_argument("--algo", choices=["auto", "dqn", "ppo", "sarsa", "double_q", "mc", "q_learning", "baseline"], default="auto", help="Thuật toán sử dụng (dqn, ppo = PPO-Clip PyTorch, sarsa = Semi-gradient SARSA PyTorch, double_q = Double Q-learning tuyến tính, mc = On-policy Monte Carlo, q_learning, baseline)")
-    parser.add_argument("--model", help="Đường dẫn mô hình (bảng Q .npz hoặc checkpoint PyTorch .pth của DQN/PPO/SARSA)")
+    parser.add_argument(
+        "--algo",
+        choices=["auto", "dqn", "ppo", "sarsa", "reinforce", "double_q", "mc", "q_learning"],
+        default="auto",
+        help="Thuật toán sử dụng (dqn, ppo = PPO-Clip PyTorch, sarsa = Semi-gradient SARSA PyTorch, reinforce = Monte-Carlo Policy-Gradient, double_q = Double Q-learning tuyến tính, mc = On-policy Monte Carlo, q_learning)",
+    )
+    parser.add_argument("--model", help="Đường dẫn mô hình (bảng Q .npz hoặc checkpoint PyTorch .pth của DQN/PPO/SARSA/REINFORCE)")
     parser.add_argument("--auto-reset", action="store_true", help="Agent tự chuyển episode sau 2 giây")
     args = parser.parse_args()
     if args.steps <= 0:
@@ -88,7 +93,7 @@ def main():
     from .algorithms.sarsa_agent import DEFAULT_MODEL as DEFAULT_SARSA_MODEL, SarsaAgent
     from .algorithms.double_q_agent import DEFAULT_MODEL as DEFAULT_DOUBLE_Q_MODEL, DoubleQLearningAgent
     from .algorithms.mc_agent import DEFAULT_MODEL as DEFAULT_MC_MODEL, OnPolicyMCAgent
-    from .algorithms.baseline_agent import RuleBasedAgent
+    from .algorithms.reinforce_agent import DEFAULT_MODEL as DEFAULT_REINFORCE_MODEL, ReinforceAgent
     from .gui.view import HighwayView
 
     traffic_ranges = {
@@ -154,7 +159,16 @@ def main():
         if custom_path is None and target_algo in agent_cache:
             return agent_cache[target_algo]
 
-        if target_algo == "ppo":
+        if target_algo == "reinforce":
+            target_path = custom_path or DEFAULT_REINFORCE_MODEL
+            try:
+                loaded = ReinforceAgent.load(target_path, deterministic=True)
+            except FileNotFoundError:
+                if strict:
+                    parser.error(f"Chưa có mô hình REINFORCE tại {target_path}. Chạy python -m highway_project.train_reinforce trước.")
+                loaded = ReinforceAgent(deterministic=True)
+                loaded.label = "REINFORCE Monte-Carlo (chưa huấn luyện)"
+        elif target_algo == "ppo":
             target_path = custom_path or DEFAULT_PPO_MODEL
             try:
                 loaded = PPOAgent.load(target_path)
@@ -163,9 +177,6 @@ def main():
                     parser.error(f"Chưa có mô hình PPO tại {target_path}. Chạy python -m highway_project.train_ppo trước.")
                 loaded = PPOAgent()
                 loaded.label = "PPO-Clip (PyTorch) chưa huấn luyện · Nguyễn Hồng Thái"
-        elif target_algo == "baseline":
-            loaded = RuleBasedAgent()
-            loaded.label = "Rule-based Baseline (Tập luật Heuristic)"
         elif target_algo == "sarsa":
             target_path = custom_path or DEFAULT_SARSA_MODEL
             try:
@@ -431,13 +442,13 @@ def main():
                             agent.reset(seed=seed)
                             pending_action = 1
                             view.show_toast("Chế độ: AI tự lái (Semi-gradient SARSA)")
-                        elif clicked == "menu_mode_baseline":
-                            algo = "baseline"
-                            agent = build_agent("baseline")
+                        elif clicked == "menu_mode_reinforce":
+                            algo = "reinforce"
+                            agent = build_agent("reinforce")
                             mode = "agent"
                             agent.reset(seed=seed)
                             pending_action = 1
-                            view.show_toast("Chế độ: AI tự lái (Rule-based Baseline)")
+                            view.show_toast("Chế độ: AI tự lái (REINFORCE Monte-Carlo)")
                         elif clicked == "menu_mode_keyboard":
                             mode = "keyboard"
                             agent.reset(seed=seed)
@@ -526,8 +537,10 @@ def main():
                     agent.reset(seed=seed)
                     pending_action = 1
                     if view:
-                        if algo == "baseline":
-                            ai_name = "Rule-based Baseline"
+                        if algo == "reinforce":
+                            ai_name = "REINFORCE Monte-Carlo"
+                        elif algo == "ppo":
+                            ai_name = "PPO-Clip (Thái)"
                         elif algo == "sarsa":
                             ai_name = "SARSA"
                         elif algo == "double_q":

@@ -1,5 +1,4 @@
 from .agent import CustomAgent
-from .baseline_agent import RuleBasedAgent
 from .dqn_agent import DQNAgent, QNetwork, ReplayBuffer, DEFAULT_MODEL as DEFAULT_DQN_MODEL
 from .sarsa_agent import (
     SarsaAgent,
@@ -10,10 +9,10 @@ from .sarsa_agent import (
 )
 from .q_agent import QLearningAgent, DEFAULT_MODEL as DEFAULT_Q_MODEL
 from .ppo_agent import PPOAgent, ActorCritic, RolloutBuffer, DEFAULT_MODEL as DEFAULT_PPO_MODEL
+from .reinforce_agent import ReinforceAgent, PolicyNetwork, ValueNetwork, DEFAULT_MODEL as DEFAULT_REINFORCE_MODEL
 
 __all__ = [
     "CustomAgent",
-    "RuleBasedAgent",
     "DQNAgent",
     "QNetwork",
     "ReplayBuffer",
@@ -29,5 +28,9 @@ __all__ = [
     "ActorCritic",
     "RolloutBuffer",
     "DEFAULT_PPO_MODEL",
+    "ReinforceAgent",
+    "PolicyNetwork",
+    "ValueNetwork",
+    "DEFAULT_REINFORCE_MODEL",
 ]
 
