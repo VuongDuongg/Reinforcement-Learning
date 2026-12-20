@@ -96,11 +96,11 @@ class HighwayView:
         # ---------------------------------------------------------
         # 1. TIÊU ĐỀ CHÍNH & HUY HIỆU TRẠNG THÁI (HEADER)
         # ---------------------------------------------------------
-        is_baseline = "BASELINE" in str(agent_label).upper() or "RULE" in str(agent_label).upper()
+        is_reinforce = "REINFORCE" in str(agent_label).upper() or "MONTE" in str(agent_label).upper()
         is_ddqn = "DUELING" in str(agent_label).upper()
         is_dqn = ("DQN" in str(agent_label).upper()) and not is_ddqn
-        if is_baseline:
-            header_algo = "RULE-BASED BASELINE"
+        if is_reinforce:
+            header_algo = "REINFORCE (MONTE-CARLO)"
         elif is_ddqn:
             header_algo = "DOUBLE DUELING DQN"
         elif is_dqn:
@@ -110,8 +110,8 @@ class HighwayView:
         self.text(f"RL / GYMNASIUM HIGHWAY-ENV  ·  {header_algo}", 38, 16, 12, MINT)
         self.text(f"Cao tốc {lanes_count} làn · Né chướng ngại vật tự động", 36, 34, 30)
 
-        if is_baseline:
-            algo_title = "Rule-based Baseline (Tập luật Heuristic)"
+        if is_reinforce:
+            algo_title = "REINFORCE (Monte-Carlo Policy-Gradient)"
         elif is_ddqn:
             algo_title = "Double Dueling DQN (Ngô Tuấn Anh)"
         elif is_dqn:
@@ -302,7 +302,7 @@ class HighwayView:
         # 5. THANH ĐIỀU KHIỂN CHÍNH GỌN GÀNG (MAIN VIEW - CHỈ 4 NÚT)
         # ---------------------------------------------------------
         pause_label = "Space · Tiếp tục" if paused else "Space · Tạm dừng"
-        ai_short = "DDQN" if is_ddqn else ("DQN" if is_dqn else "Q-Learn")
+        ai_short = "REINFORCE" if is_reinforce else ("DDQN" if is_ddqn else ("DQN" if is_dqn else "Q-Learn"))
         mode_btn_label = f"Tab · AI: {ai_short}" if mode == "agent" else "Tab · Lái: Phím"
 
         main_buttons = [
@@ -480,9 +480,9 @@ class HighwayView:
             sec5_y = modal_rect.y + 424
             self.text("6. CHẾ ĐỘ ĐIỀU KHIỂN & THUẬT TOÁN:", modal_rect.x + 28, sec5_y, 13, MINT)
             mode_opts = [
-                ("menu_mode_agent", "DQN (PyTorch)", modal_rect.x + 28, sec5_y + 22, 218, mode == "agent" and not is_ddqn and not is_baseline),
+                ("menu_mode_agent", "DQN (PyTorch)", modal_rect.x + 28, sec5_y + 22, 218, mode == "agent" and not is_ddqn and not is_reinforce),
                 ("menu_mode_ddqn", "Double Dueling DQN", modal_rect.x + 254, sec5_y + 22, 218, mode == "agent" and is_ddqn),
-                ("menu_mode_baseline", "Baseline (Rule-based)", modal_rect.x + 480, sec5_y + 22, 218, mode == "agent" and is_baseline),
+                ("menu_mode_reinforce", "REINFORCE (Monte-Carlo)", modal_rect.x + 480, sec5_y + 22, 218, mode == "agent" and is_reinforce),
                 ("menu_mode_keyboard", "Bàn phím (Tự lái)", modal_rect.x + 706, sec5_y + 22, 218, mode == "keyboard"),
             ]
             for btn_key, m_lbl, mx, my, mw, is_active in mode_opts:

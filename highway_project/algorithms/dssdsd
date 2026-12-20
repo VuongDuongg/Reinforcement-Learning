@@ -1,0 +1,24 @@
+Algorithm 1: Rule-based heuristic baseline (IDM + MOBIL + FSM).
+Initialize IDM/MOBIL parameters v₀, T, s₀, a_max, b_comf, b_safe, Δa_th
+Initialize FSM state S ← CRUISING
+
+Function IDM_Accel(v, s, Δv):
+    s* ← s₀ + max(0, vT + (v·Δv) / (2√(a_max·b_comf)))
+    Return a_max · [1 - (v/v₀)⁴ - (s*/s)²]
+
+Function MOBIL_Check(l_curr, l_new):
+    If l_new invalid or gap_front < 18 or gap_rear < 14 then Return False
+    If a_rear_after < -b_safe then Return False
+    Return (IDM_Accel(l_new) - IDM_Accel(l_curr) + δ_left) > Δa_th
+
+Function Select_Action(sensors):
+    TTC ← s / max(Δv, 0.01) if Δv > 0.1 else ∞;  a_IDM ← IDM_Accel(v, s, Δv)
+    If s < 12 or TTC < 1.4 or a_IDM < -b_safe then
+        Set S ← EMERGENCY_BRAKING;  Return 0/2 if not changing ∧ MOBIL_Check(l_left/right) else 4
+    Else If not changing and (s < 45 or TTC < 3.8 or (Δv > 1.5 ∧ s < 70)) and (MOBIL_Check(l_left) or MOBIL_Check(l_right)) then
+        Set S ← OVERTAKING;  Return 0 if MOBIL_Check(l_left) else 2
+    Else If s < 60 or Δv > 0.5 then
+        Set S ← CAR_FOLLOWING;  Return 4 if a_IDM < -0.4 else (3 if a_IDM > 0.6 ∧ v < v₀ ∧ not changing else 1)
+    Else
+        Set S ← CRUISING;  Return 3 if v < v₀ - 1.0 ∧ not changing else (4 if v > v₀ + 2.0 else 1)
+    End If

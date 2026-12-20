@@ -56,8 +56,8 @@ def main():
     parser.add_argument("--headless", action="store_true", help="Chạy kiểm tra không mở cửa sổ")
     parser.add_argument("--steps", type=int, default=100, help="Số bước tối đa cho chế độ headless")
     parser.add_argument("--screenshot", help="Lưu ảnh PNG giao diện")
-    parser.add_argument("--algo", choices=["auto", "dqn", "ddqn", "q_learning", "baseline"], default="auto", help="Thuật toán sử dụng (dqn, ddqn = Double Dueling DQN, q_learning, baseline)")
-    parser.add_argument("--model", help="Đường dẫn mô hình (bảng Q hoặc checkpoint DQN/DDQN .pth)")
+    parser.add_argument("--algo", choices=["auto", "dqn", "ddqn", "q_learning", "reinforce"], default="auto", help="Thuật toán sử dụng (dqn, ddqn = Double Dueling DQN, reinforce = Monte-Carlo Policy-Gradient, q_learning)")
+    parser.add_argument("--model", help="Đường dẫn mô hình (bảng Q hoặc checkpoint .pth)")
     parser.add_argument("--auto-reset", action="store_true", help="Agent tự chuyển episode sau 2 giây")
     args = parser.parse_args()
     if args.steps <= 0:
@@ -83,7 +83,7 @@ def main():
     from .algorithms.q_agent import DEFAULT_MODEL as DEFAULT_Q_MODEL, QLearningAgent
     from .algorithms.dqn_agent import DEFAULT_MODEL as DEFAULT_DQN_MODEL, DQNAgent
     from .algorithms.ddqn_agent import DEFAULT_MODEL as DEFAULT_DDQN_MODEL, DoubleDuelingDQNAgent
-    from .algorithms.baseline_agent import RuleBasedAgent
+    from .algorithms.reinforce_agent import DEFAULT_MODEL as DEFAULT_REINFORCE_MODEL, ReinforceAgent
     from .gui.view import HighwayView
 
     traffic_ranges = {
@@ -140,9 +140,15 @@ def main():
         if custom_path is None and target_algo in agent_cache:
             return agent_cache[target_algo]
 
-        if target_algo == "baseline":
-            loaded = RuleBasedAgent()
-            loaded.label = "Rule-based Baseline (Tập luật Heuristic)"
+        if target_algo == "reinforce":
+            target_path = custom_path or DEFAULT_REINFORCE_MODEL
+            try:
+                loaded = ReinforceAgent.load(target_path, deterministic=True)
+            except FileNotFoundError:
+                if strict:
+                    parser.error(f"Chưa có mô hình REINFORCE tại {target_path}. Chạy python -m highway_project.train_reinforce trước.")
+                loaded = ReinforceAgent(deterministic=True)
+                loaded.label = "REINFORCE Monte-Carlo (chưa huấn luyện)"
         elif target_algo == "ddqn":
             target_path = custom_path or DEFAULT_DDQN_MODEL
             try:
@@ -381,13 +387,13 @@ def main():
                             agent.reset(seed=seed)
                             pending_action = 1
                             view.show_toast("Chế độ: AI tự lái (Double Dueling DQN)")
-                        elif clicked == "menu_mode_baseline":
-                            algo = "baseline"
-                            agent = build_agent("baseline")
+                        elif clicked == "menu_mode_reinforce":
+                            algo = "reinforce"
+                            agent = build_agent("reinforce")
                             mode = "agent"
                             agent.reset(seed=seed)
                             pending_action = 1
-                            view.show_toast("Chế độ: AI tự lái (Rule-based Baseline)")
+                            view.show_toast("Chế độ: AI tự lái (REINFORCE Monte-Carlo)")
                         elif clicked == "menu_mode_keyboard":
                             mode = "keyboard"
                             agent.reset(seed=seed)
@@ -476,8 +482,8 @@ def main():
                     agent.reset(seed=seed)
                     pending_action = 1
                     if view:
-                        if algo == "baseline":
-                            ai_name = "Rule-based Baseline"
+                        if algo == "reinforce":
+                            ai_name = "REINFORCE Monte-Carlo"
                         elif algo == "ddqn":
                             ai_name = "Double Dueling DQN"
                         elif algo == "dqn":

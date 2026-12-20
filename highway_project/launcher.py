@@ -42,7 +42,7 @@ def interactive_menu() -> list[str]:
     safe_print()
     safe_print("   [1] Mặc định: Cao tốc 3 làn · Mật độ Bình thường (20 xe) · Tốc độ 72 km/h (DQN)")
     safe_print("   [2] Thuật toán 2: Double Dueling DQN (Ngô Tuấn Anh) · Cao tốc 3 làn · 72 km/h")
-    safe_print("   [3] Thuật toán Đối sánh: Rule-based Baseline (Tập luật Heuristic · Không cần học)")
+    safe_print("   [3] Thuật toán 3: REINFORCE (Monte-Carlo Policy-Gradient · PyTorch)")
     safe_print("   [4] Kịch bản 1: Cao tốc hẹp 2 làn · Mật độ Thưa thớt (8 xe) · Tốc độ cao 90 km/h")
     safe_print("   [5] Kịch bản 2: Cao tốc mở rộng 5 làn · Mật độ Dày đặc (38 xe) · Dòng xe nhanh")
     safe_print("   [6] Kịch bản 3: Đường vắng không có xe (4 làn, 90 km/h, chỉ né xe hỏng)")
@@ -64,7 +64,7 @@ def interactive_menu() -> list[str]:
     elif choice == "2":
         return ["--algo", "ddqn", "--mode", "agent", "--auto-reset"]
     elif choice == "3":
-        return ["--algo", "baseline", "--mode", "agent", "--auto-reset"]
+        return ["--algo", "reinforce", "--mode", "agent", "--auto-reset"]
     elif choice == "4":
         return ["--lanes", "2", "--traffic", "sparse", "--speed", "90", "--max-speed", "120", "--algo", "dqn", "--mode", "agent", "--auto-reset"]
     elif choice == "5":
@@ -135,7 +135,7 @@ def interactive_menu() -> list[str]:
         safe_print("  5. Chọn chế độ điều khiển / thuật toán:")
         safe_print("   [1] AI tự lái bằng Deep Q-Network (DQN - Mặc định)")
         safe_print("   [2] AI tự lái bằng Double Dueling DQN (Thuật toán 2 - Ngô Tuấn Anh)")
-        safe_print("   [3] AI tự lái bằng Rule-based Baseline (Tập luật Heuristic)")
+        safe_print("   [3] AI tự lái bằng REINFORCE (Monte-Carlo Policy-Gradient)")
         safe_print("   [4] Bạn tự lái bằng bàn phím")
         try:
             mode_in = input("Nhập lựa chọn [1-4] (Mặc định: 1): ").strip()
@@ -144,7 +144,7 @@ def interactive_menu() -> list[str]:
         if mode_in == "2":
             algo_choice, run_mode = "ddqn", "agent"
         elif mode_in == "3":
-            algo_choice, run_mode = "baseline", "agent"
+            algo_choice, run_mode = "reinforce", "agent"
         elif mode_in == "4":
             algo_choice, run_mode = "dqn", "keyboard"
         else:
