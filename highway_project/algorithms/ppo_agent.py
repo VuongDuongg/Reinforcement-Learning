@@ -7,7 +7,9 @@ Nhóm: N1_65KTPM - Đại học Thủy Lợi
 
 from __future__ import annotations
 
+import argparse
 import json
+import time
 from pathlib import Path
 from typing import Any
 
@@ -32,11 +34,11 @@ class ActorNetwork(nn.Module):
         layers: list[nn.Module] = []
         prev_dim = input_dim
         for h_dim in hidden_dims:
-            linear = nn.Linear(prev_dim, h_dim)
-            nn.init.orthogonal_(linear.weight, gain=np.sqrt(2))
-            nn.init.constant_(linear.bias, 0.0)
+            linear = nn.Linear(prev_dim, h_dim)            # Lớp tuyến tính nối tiếp
+            nn.init.orthogonal_(linear.weight, gain=np.sqrt(2))  # Khởi tạo trực giao cho ReLU
+            nn.init.constant_(linear.bias, 0.0)            # Khởi tạo bias = 0
             layers.append(linear)
-            layers.append(nn.ReLU())
+            layers.append(nn.ReLU())                       # Hàm kích hoạt ReLU
             prev_dim = h_dim
 
         out_linear = nn.Linear(prev_dim, output_dim)
@@ -62,15 +64,15 @@ class CriticNetwork(nn.Module):
         layers: list[nn.Module] = []
         prev_dim = input_dim
         for h_dim in hidden_dims:
-            linear = nn.Linear(prev_dim, h_dim)
-            nn.init.orthogonal_(linear.weight, gain=np.sqrt(2))
-            nn.init.constant_(linear.bias, 0.0)
+            linear = nn.Linear(prev_dim, h_dim)            # Lớp tuyến tính nối tiếp
+            nn.init.orthogonal_(linear.weight, gain=np.sqrt(2))  # Khởi tạo trực giao cho ReLU
+            nn.init.constant_(linear.bias, 0.0)            # Khởi tạo bias = 0
             layers.append(linear)
-            layers.append(nn.ReLU())
+            layers.append(nn.ReLU())                       # Hàm kích hoạt ReLU
             prev_dim = h_dim
 
-        out_linear = nn.Linear(prev_dim, 1)
-        nn.init.orthogonal_(out_linear.weight, gain=1.0)
+        out_linear = nn.Linear(prev_dim, 1)                # Đầu ra 1 giá trị thực V(s)
+        nn.init.orthogonal_(out_linear.weight, gain=1.0)   # Khởi tạo trực giao chuẩn
         nn.init.constant_(out_linear.bias, 0.0)
         layers.append(out_linear)
 
@@ -107,17 +109,17 @@ class ActorCritic(nn.Module):
         if action_mask is not None:
             logits = torch.where(action_mask, logits, torch.tensor(-1e8, device=logits.device, dtype=logits.dtype))
 
-        dist = Categorical(logits=logits)
+        dist = Categorical(logits=logits)                  # Tạo phân phối xác suất rời rạc 5 hành động
 
         if action is None:
             if deterministic:
-                action = torch.argmax(logits, dim=-1)
+                action = torch.argmax(logits, dim=-1)      # Đánh giá/demo: chọn hành động điểm cao nhất
             else:
-                action = dist.sample()
+                action = dist.sample()                     # Huấn luyện: lấy mẫu ngẫu nhiên để khám phá
 
-        log_prob = dist.log_prob(action)
-        entropy = dist.entropy()
-        value = self.critic(state).squeeze(-1)
+        log_prob = dist.log_prob(action)                   # Tính log xác suất log π(a|s)
+        entropy = dist.entropy()                           # Đo độ đa dạng xác suất (khuyến khích khám phá)
+        value = self.critic(state).squeeze(-1)             # Critic ước lượng giá trị V(s)
 
         return action, log_prob, entropy, value
 
@@ -176,19 +178,19 @@ class RolloutBuffer:
         advantages = np.zeros(n, dtype=np.float32)
         last_gae = 0.0
 
-        for t in reversed(range(n)):
+        for t in reversed(range(n)):                       # Duyệt ngược từ bước cuối về bước đầu
             if t == n - 1:
-                next_non_terminal = 1.0 - float(last_done)
-                next_value = float(last_value)
+                next_non_terminal = 1.0 - float(last_done) # = 0 nếu bước cuối đã kết thúc, = 1 nếu chạy tiếp
+                next_value = float(last_value)             # V(s) ước lượng ở bước kế tiếp ngoài buffer
             else:
-                next_non_terminal = 1.0 - float(self.dones[t])
-                next_value = float(self.values[t + 1])
+                next_non_terminal = 1.0 - float(self.dones[t])  # Ngắt chuỗi cộng dồn khi sang chuyến mới
+                next_value = float(self.values[t + 1])     # V(s_{t+1}) đã lưu ở bước sau
 
-            delta = self.rewards[t] + gamma * next_value * next_non_terminal - self.values[t]
-            last_gae = delta + gamma * gae_lambda * next_non_terminal * last_gae
+            delta = self.rewards[t] + gamma * next_value * next_non_terminal - self.values[t]  # Sai số TD: δ_t
+            last_gae = delta + gamma * gae_lambda * next_non_terminal * last_gae               # Cộng dồn GAE: Â_t
             advantages[t] = last_gae
 
-        returns = advantages + np.array(self.values, dtype=np.float32)
+        returns = advantages + np.array(self.values, dtype=np.float32)  # Đáp án Return: R̂_t = Â_t + V(s_t)
         return advantages, returns
 
     def clear(self) -> None:
@@ -250,11 +252,11 @@ class PPOAgent:
         self.rng = np.random.default_rng(seed)
         torch.manual_seed(seed)
 
-        self.ac = ActorCritic(state_dim, hidden_dims, action_dim).to(self.device)
-        self.actor_optimizer = optim.Adam(self.ac.actor.parameters(), lr=lr_actor, eps=1e-5)
-        self.critic_optimizer = optim.Adam(self.ac.critic.parameters(), lr=lr_critic, eps=1e-5)
+        self.ac = ActorCritic(state_dim, hidden_dims, action_dim).to(self.device)  # [Mã giả 1] Khởi tạo mạng θ₀, φ₀
+        self.actor_optimizer = optim.Adam(self.ac.actor.parameters(), lr=lr_actor, eps=1e-5)    # Bộ tối ưu Actor (θ)
+        self.critic_optimizer = optim.Adam(self.ac.critic.parameters(), lr=lr_critic, eps=1e-5) # Bộ tối ưu Critic (φ)
 
-        self.buffer = RolloutBuffer()
+        self.buffer = RolloutBuffer()                      # Bộ nhớ tạm lưu quỹ đạo D_k
         self.training_steps = 0
         self.last_state: np.ndarray | None = None
         self.last_action: int | None = None
@@ -522,6 +524,7 @@ class PPOAgent:
                 st = torch.from_numpy(next_state_vec).unsqueeze(0).to(self.device)
                 last_value = float(self.ac.get_value(st).item())
 
+        # [Mã giả 4 & 5] Tính lợi thế Â_t (GAE) và tổng thưởng thực tế R̂_t (returns)
         advantages_np, returns_np = self.buffer.compute_gae(
             last_value=last_value,
             last_done=last_done,
@@ -529,7 +532,7 @@ class PPOAgent:
             gae_lambda=self.gae_lambda,
         )
 
-        # Chuyển đổi sang PyTorch Tensor
+        # Chuyển dữ liệu từ buffer sang PyTorch Tensor
         states = torch.from_numpy(np.array(self.buffer.states, dtype=np.float32)).to(self.device)
         actions = torch.from_numpy(np.array(self.buffer.actions, dtype=np.int64)).to(self.device)
         old_log_probs = torch.from_numpy(np.array(self.buffer.log_probs, dtype=np.float32)).to(self.device)
@@ -537,7 +540,7 @@ class PPOAgent:
         advantages = torch.from_numpy(advantages_np).to(self.device)
         action_masks = torch.from_numpy(np.array(self.buffer.action_masks, dtype=bool)).to(self.device)
 
-        # Chuẩn hóa Advantages (giảm variance)
+        # Chuẩn hóa Advantages về trung bình 0, độ lệch chuẩn 1 để học ổn định
         if len(advantages) > 1:
             advantages = (advantages - advantages.mean()) / (advantages.std() + 1e-8)
 
@@ -547,51 +550,52 @@ class PPOAgent:
 
         actor_losses, critic_losses, entropies, clip_fractions = [], [], [], []
 
-        self.ac.train()
-        for _ in range(self.ppo_epochs):
-            self.rng.shuffle(indices)
-            for start in range(0, total_samples, batch_size):
+        self.ac.train()                                    # Bật chế độ huấn luyện cho mạng
+        for _ in range(self.ppo_epochs):                   # Ôn lại tập dữ liệu vừa thu qua nhiều epoch
+            self.rng.shuffle(indices)                      # Xáo trộn ngẫu nhiên dữ liệu trước mỗi epoch
+            for start in range(0, total_samples, batch_size):  # Chia dữ liệu thành từng gói nhỏ (minibatch)
                 end = start + batch_size
                 batch_idx = indices[start:end]
 
-                b_states = states[batch_idx]
-                b_actions = actions[batch_idx]
-                b_old_log_probs = old_log_probs[batch_idx]
-                b_returns = returns[batch_idx]
-                b_advantages = advantages[batch_idx]
-                b_masks = action_masks[batch_idx]
+                b_states = states[batch_idx]               # Trạng thái của minibatch
+                b_actions = actions[batch_idx]             # Hành động đã chọn ở minibatch
+                b_old_log_probs = old_log_probs[batch_idx] # log π_old(a|s) lúc chạy thử
+                b_returns = returns[batch_idx]             # Tổng thưởng thực tế R̂_t
+                b_advantages = advantages[batch_idx]       # Lợi thế Â_t đã chuẩn hóa
+                b_masks = action_masks[batch_idx]          # Mặt nạ hành động hợp lệ
 
+                # Tính lại log xác suất mới, entropy và giá trị Critic mới
                 _, new_log_probs, entropy, new_values = self.ac.get_action_and_value(
                     b_states,
                     action=b_actions,
                     action_mask=b_masks,
                 )
 
-                # 1. Tính toán tỷ lệ xác suất r_t(θ)
+                # 1. Tính tỷ lệ xác suất r_t(θ) = π_mới / π_cũ
                 ratio = torch.exp(new_log_probs - b_old_log_probs)
 
-                # 2. Clipped Surrogate Objective
+                # 2. [Mã giả 6] Clipped Surrogate Objective: kẹp ratio trong [1 - ε, 1 + ε]
                 surr1 = ratio * b_advantages
                 surr2 = torch.clamp(ratio, 1.0 - self.clip_epsilon, 1.0 + self.clip_epsilon) * b_advantages
-                policy_loss = -torch.min(surr1, surr2).mean()
+                policy_loss = -torch.min(surr1, surr2).mean()  # Dấu trừ vì Adam đi tìm cực tiểu
 
-                # 3. Value Function Loss (Critic)
+                # 3. [Mã giả 7] Value Function Loss (Critic): sai số bình phương MSE
                 value_loss = 0.5 * ((new_values - b_returns) ** 2).mean()
 
-                # 4. Entropy Bonus
+                # 4. Entropy Bonus: giữ xe linh hoạt, tránh bảo thủ quá sớm
                 entropy_loss = -entropy.mean()
 
-                # Tổng hàm mất mát
+                # Tổng hàm mất mát kết hợp cả Actor, Critic và Entropy
                 total_loss = policy_loss + self.value_coef * value_loss + self.entropy_coef * entropy_loss
 
-                # Cập nhật Actor và Critic
-                self.actor_optimizer.zero_grad()
+                # Lan truyền ngược và cập nhật trọng số Actor (θ) & Critic (φ) bằng Adam
+                self.actor_optimizer.zero_grad()           # Xóa đạo hàm cũ
                 self.critic_optimizer.zero_grad()
-                total_loss.backward()
-                nn.utils.clip_grad_norm_(self.ac.actor.parameters(), self.max_grad_norm)
+                total_loss.backward()                      # Tính đạo hàm mới
+                nn.utils.clip_grad_norm_(self.ac.actor.parameters(), self.max_grad_norm)   # Chặn nổ gradient
                 nn.utils.clip_grad_norm_(self.ac.critic.parameters(), self.max_grad_norm)
-                self.actor_optimizer.step()
-                self.critic_optimizer.step()
+                self.actor_optimizer.step()                # Cập nhật trọng số Actor
+                self.critic_optimizer.step()               # Cập nhật trọng số Critic
 
                 # Ghi nhận chỉ số
                 with torch.no_grad():
@@ -601,8 +605,8 @@ class PPOAgent:
                     entropies.append(entropy.mean().item())
                     clip_fractions.append(clip_frac)
 
-        self.training_steps += 1
-        self.buffer.clear()
+        self.training_steps += 1                           # Tăng bộ đếm số lần cập nhật
+        self.buffer.clear()                                # [Mã giả 8] Xóa buffer cũ (PPO là On-policy)
 
         return {
             "actor_loss": float(np.mean(actor_losses)) if actor_losses else 0.0,
@@ -654,3 +658,231 @@ class PPOAgent:
         agent.training_steps = payload.get("training_steps", 0)
         agent.metadata = payload.get("metadata", {})
         return agent
+
+
+def evaluate(agent: PPOAgent, *, traffic: int, seeds: list[int], config: dict | None = None) -> dict:
+    """Đánh giá hiệu năng của PPO agent trên tập seeds xác định (hoàn toàn deterministic)."""
+    from ..environment.environment import make_env
+
+    env = make_env(config={"vehicles_count": traffic, **(config or {})})
+    episodes = []
+
+    try:
+        for seed in seeds:
+            obs, info = env.reset(seed=seed)
+            agent.reset(seed=seed)
+            total_reward, speeds, lane_changes = 0.0, [], 0
+            while True:
+                # Khi đánh giá, dùng deterministic=True (chọn hành động xác suất cao nhất)
+                action = agent.act(obs, info, deterministic=True)
+                obs, reward, terminated, truncated, info = env.step(action)
+                total_reward += reward
+                speeds.append(info["speed"] * 3.6)
+                lane_changes += int(action in (0, 2))
+                if terminated or truncated:
+                    break
+            episodes.append({
+                "seed": seed,
+                "success": bool(info["is_success"]),
+                "crashed": bool(info["crashed"]),
+                "distance_m": float(info["distance_m"]),
+                "reward": float(total_reward),
+                "mean_speed_kmh": float(np.mean(speeds)) if speeds else 0.0,
+                "lane_change_requests": int(lane_changes),
+                "end_reason": str(info["end_reason"]),
+            })
+    finally:
+        env.close()
+
+    return {
+        "traffic": traffic,
+        "episodes": len(episodes),
+        "success_rate": float(sum(row["success"] for row in episodes) / len(episodes)),
+        "collision_rate": float(sum(row["crashed"] for row in episodes) / len(episodes)),
+        "mean_reward": float(np.mean([row["reward"] for row in episodes])),
+        "mean_speed_kmh": float(np.mean([row["mean_speed_kmh"] for row in episodes])),
+        "details": episodes,
+    }
+
+
+def main():
+    """Hàm huấn luyện và đánh giá PPO-Clip (Nguyễn Hồng Thái)."""
+    from ..environment.environment import make_env
+
+    parser = argparse.ArgumentParser(description="Huấn luyện PPO-Clip (PyTorch) - Nguyễn Hồng Thái.")
+    parser.add_argument("--episodes", type=int, default=120, help="Số episode huấn luyện")
+    parser.add_argument("--rollout-steps", type=int, default=512, help="Số bước thu thập trước mỗi lần update PPO")
+    parser.add_argument("--seed", type=int, default=2026, help="Hạt giống ngẫu nhiên")
+    parser.add_argument("--eval-episodes", type=int, default=10, help="Số episode đánh giá mỗi mức traffic")
+    parser.add_argument("--output", type=Path, default=DEFAULT_MODEL, help="Nơi lưu mô hình .pth")
+    parser.add_argument("--evaluate-only", action="store_true", help="Chỉ đánh giá mô hình đã có")
+    parser.add_argument("--device", type=str, default="cpu", help="Thiết bị tính toán ('cpu' hoặc 'cuda')")
+    parser.add_argument("--lr-actor", type=float, default=3e-4, help="Learning rate của Actor")
+    parser.add_argument("--lr-critic", type=float, default=1e-3, help="Learning rate của Critic")
+    parser.add_argument("--clip-eps", type=float, default=0.2, help="Hệ số clip epsilon của PPO")
+    args = parser.parse_args()
+
+    if args.episodes < 1 or args.eval_episodes < 1:
+        parser.error("Số episode phải lớn hơn 0")
+
+    start_time = time.perf_counter()
+    logs = []
+
+    if args.evaluate_only:
+        agent = PPOAgent.load(args.output, device=args.device)
+        print(f"Nạp mô hình PPO từ {args.output} để đánh giá...", flush=True)
+    else:
+        agent = PPOAgent(
+            lr_actor=args.lr_actor,
+            lr_critic=args.lr_critic,
+            clip_epsilon=args.clip_eps,
+            seed=args.seed,
+            device=args.device,
+        )
+        rng = np.random.default_rng(args.seed)
+        env = make_env()
+
+        print(f"Bắt đầu huấn luyện PPO-Clip ({args.episodes} episodes) trên thiết bị {agent.device}...", flush=True)
+        step_count = 0
+
+        try:
+            # [Mã giả 2] Vòng lặp huấn luyện qua từng chuyến xe (episode)
+            for episode in range(args.episodes):
+                progress = episode / max(1, args.episodes - 1)                     # Tiến độ học 0.0 -> 1.0
+                traffic = 0 if progress < 0.25 else int(rng.choice([3, 6, 12]))    # 25% đầu đường vắng, sau đó tăng xe
+                initial_lane = int(episode % 3)                                    # Luân phiên xuất phát ở cả 3 làn
+                config = {
+                    "vehicles_count": traffic,
+                    "obstacle_count": 1,                                           # Đặt 1 xe hỏng cản đường
+                    "obstacle_distance": float(rng.uniform(65, 140)),
+                    "initial_lane_id": initial_lane,
+                    "route_length": 260.0,                                         # Quãng đường train 260m
+                    "duration": 25.0,                                              # Thời hạn tối đa 25 giây
+                    "random_obstacles": False,
+                }
+                env.unwrapped.configure(config)                                    # Áp dụng cấu hình cho chuyến này
+
+                seed = int(rng.integers(0, 1_000_000))
+                obs, info = env.reset(seed=seed)                                   # Đặt lại xe ở vạch xuất phát
+                agent.reset(seed=seed)                                             # Xóa biến tạm của chuyến trước
+
+                total_reward = 0.0
+                last_metrics = None
+
+                # [Mã giả 3] Cho xe chạy từng bước để thu thập quỹ đạo D_k
+                while True:
+                    action = agent.act(obs, info, deterministic=False)             # Lấy mẫu ngẫu nhiên để khám phá khi train
+                    next_obs, reward, terminated, truncated, next_info = env.step(action)  # Cho xe chạy 1 bước trên cao tốc
+                    agent.observe(obs, action, reward, next_obs, terminated, truncated, info, next_info)  # Lưu vào buffer
+
+                    obs, info = next_obs, next_info                                # Cập nhật trạng thái mới
+                    total_reward += reward                                         # Cộng dồn điểm thưởng chuyến đi
+                    step_count += 1
+
+                    # Khi gom đủ rollout_steps hoặc hết episode (>= 128 bước) thì gọi PPO học
+                    done = bool(terminated or truncated)
+                    if len(agent.buffer) >= args.rollout_steps or (done and len(agent.buffer) >= 128):
+                        update_metrics = agent.learn(
+                            last_next_obs=next_obs,
+                            last_info=next_info,
+                            last_done=done,
+                        )
+                        if update_metrics:
+                            last_metrics = update_metrics
+
+                    if done:                                                       # Thoát vòng while nếu va chạm / về đích / hết giờ
+                        break
+
+                logs.append({
+                    "episode": episode + 1,
+                    "reward": float(total_reward),
+                    "success": bool(info["is_success"]),
+                    "traffic": traffic,
+                    "seed": seed,
+                    "actor_loss": last_metrics.get("actor_loss", 0.0) if last_metrics else 0.0,
+                    "critic_loss": last_metrics.get("critic_loss", 0.0) if last_metrics else 0.0,
+                })
+
+                if (episode + 1) % 10 == 0 or episode == 0:
+                    recent_success = float(np.mean([row["success"] for row in logs[-10:]]))
+                    recent_reward = float(np.mean([row["reward"] for row in logs[-10:]]))
+                    print(
+                        json.dumps({
+                            "episode": episode + 1,
+                            "training_steps": agent.training_steps,
+                            "recent_success": round(recent_success, 3),
+                            "recent_reward": round(recent_reward, 2),
+                            "actor_loss": round(logs[-1]["actor_loss"], 4),
+                            "critic_loss": round(logs[-1]["critic_loss"], 4),
+                            "elapsed_s": round(time.perf_counter() - start_time, 1),
+                        }),
+                        flush=True,
+                    )
+
+            # Cập nhật buffer còn sót lại (nếu có)
+            if len(agent.buffer) > 0:
+                agent.learn(last_next_obs=obs, last_info=info, last_done=True)
+
+            # Lưu mô hình PPO
+            agent.save(
+                args.output,
+                metadata={
+                    "author": "Nguyễn Hồng Thái",
+                    "episodes": args.episodes,
+                    "seed": args.seed,
+                    "training_config": "Curriculum PPO: 3 lanes, 0->12 traffic, 1 obstacle, route 260m",
+                },
+            )
+            print(f"Đã lưu mô hình PPO tại: {args.output}", flush=True)
+
+        finally:
+            env.close()
+
+    # Đánh giá đối sánh trước khi học (untrained) vs sau khi học (agent)
+    untrained = PPOAgent(seed=999, device=args.device)                             # Tạo agent ngẫu nhiên làm mốc so sánh
+    eval_seeds = list(range(1_000_000, 1_000_000 + args.eval_episodes))            # Bộ seed kiểm thử độc lập
+
+    report = {
+        "author": "Nguyễn Hồng Thái (MSV: 2351170619)",
+        "algorithm": "ppo_clip_pytorch",
+        "model": str(args.output),
+        "training_steps": agent.training_steps,
+        "training_history": logs,
+        "hyperparameters": {
+            "clip_epsilon": agent.clip_epsilon,
+            "gamma": agent.gamma,
+            "gae_lambda": agent.gae_lambda,
+            "value_coef": agent.value_coef,
+            "entropy_coef": agent.entropy_coef,
+            "max_grad_norm": agent.max_grad_norm,
+            "ppo_epochs": agent.ppo_epochs,
+            "batch_size": agent.batch_size,
+        },
+        "evaluation": [],
+    }
+
+    print("\n--- ĐÁNH GIÁ MÔ HÌNH PPO TRÊN CÁC MỨC GIAO THÔNG ---", flush=True)
+    for traffic in (0, 6, 12):                                                     # Kiểm tra trên 3 mức: vắng / vừa / đông
+        before = evaluate(untrained, traffic=traffic, seeds=eval_seeds)            # Kết quả trước huấn luyện
+        after = evaluate(agent, traffic=traffic, seeds=eval_seeds)                 # Kết quả sau huấn luyện
+        report["evaluation"].append({"traffic": traffic, "before": before, "after": after})
+        print(
+            json.dumps({
+                "traffic": traffic,
+                "before_success": before["success_rate"],
+                "after_success": after["success_rate"],
+                "after_collision": after["collision_rate"],
+                "after_mean_speed": round(after["mean_speed_kmh"], 1),
+            }),
+            flush=True,
+        )
+
+    report["elapsed_s"] = time.perf_counter() - start_time                         # Tổng thời gian chạy (giây)
+    report_path = Path(__file__).resolve().parent.parent / "results" / "ppo_report.json"
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")  # Xuất báo cáo JSON
+    print(f"\nBáo cáo chi tiết đã lưu tại: {report_path}", flush=True)
+
+
+if __name__ == "__main__":
+    main()                                                                         # Điểm bắt đầu chạy khi gọi file trực tiếp
